@@ -5,8 +5,8 @@
 | **Project** | Online Food Marketplace – UFCFTR-30-3, Assessment Task 1 |
 | **Use case** | Use Case 1 – Producer Product Listing and Inventory Management |
 | **Backlog item** | Sprint 3: *Legal, ethical, social and professional (LESP) evaluation* (M2 Mohamed Alabweh with M1 Omar Younes) |
-| **Builds on** | [case-study-analysis.md §8](case-study-analysis.md) (initial LESP considerations) |
-| **Evaluated artefacts** | i\* SD/SR models · strategic BPMN · F1 and F2 operational BPMN · F1 and F2 executable processes · F2 inventory worker |
+| **Builds on** | [case-study-analysis.md §8](case-study-analysis.md) and the 24 November `task1-lesp-considerations.md`, which this document replaces |
+| **Evaluated artefacts** | i\* SD/SR models · strategic BPMN · F1 and F2 operational BPMN · F1, F2 and ordering executables · shared inventory worker, season scheduler, notification and payment simulations (integration candidate, PR #64) |
 | **Related** | [traceability.md](traceability.md) · [model-consistency.md](model-consistency.md) |
 
 ---
@@ -108,12 +108,13 @@ This is a design evaluation by computing students, not legal advice. The law is 
   - Job handling is idempotent, so a retried paid-order message never deducts twice. This protects both producer and customer.
   - Availability is derived from one rule in one place, so the website, notifications and processes cannot disagree.
 - **What it cannot fix:** offline sales. If a producer updates weekly, the site can show stock that sold at a farmers' market on Tuesday. The low-stock notification helps, but only for platform sales.
-- **Seasonal mechanism:** the two competing seasonal mechanisms (model-consistency issue I-03) are an accuracy risk as well as a modelling one. The fixed BPMN timer dates do not follow a producer's own season dates. Until one mechanism is agreed, the process model and the catalogue can disagree about whether a product is in season.
+- **Seasons:** availability follows each producer's own season dates. The operational model shows this as two season events, and the executable realises them through a per-product scheduler, so a product is never shown in season on a fixed, platform-wide date.
+- **Accepted payment is not guaranteed stock.** The ordering demonstration authorises payment, re-checks and reduces stock in one step, and voids the authorisation if the product has become unavailable. That is the right behaviour, but a separate F2 paid-order message with too little stock still ends in an incident rather than a customer explanation.
 
 **Design impact for Task 2.**
 
 1. Keep BR-06 as the legal safeguard: re-check availability at checkout through `check_product_stock_status`.
-2. Tell the customer before payment if the product has become unavailable, rather than cancelling after payment.
+2. Keep the authorise → re-check → capture-or-void order, and tell the customer in plain words when an order is voided.
 3. Show "stock last updated" on listings, so customers can judge the information themselves.
 
 ### E4 – Personal data
@@ -132,19 +133,21 @@ This is a design evaluation by computing students, not legal advice. The law is 
    - a lawful basis (contract performance or legitimate interests, with a balancing test);
    - transparency in the privacy notice;
    - a retention period tied to product shelf life, not "forever".
-2. **No retention rule exists anywhere.** Neither the models nor the worker delete or anonymise anything. Waiting process instances are a hidden case: F1's *Corrected product details received* has no timer, so an abandoned listing waits for ever in Camunda with the producer's details in its variables.
+2. **No retention rule exists anywhere.** Neither the models nor the worker delete or anonymise anything. Waiting process instances are a hidden case: F1's *Submit corrected product details* task has no deadline, so an abandoned listing waits for ever in Camunda with the producer's details in its variables.
 3. **Third-party processing is not recorded.** Process variables are stored in the Camunda SaaS cluster, so Camunda acts as a processor. The hosting region and the data processing terms should be known before real data is used.
-4. **What works:**
+4. **No ownership control.** Any Tasklist user can update any product in the shared catalogue. With real producers, one producer could change another's stock, which is an accuracy and a security problem.
+5. **What works:**
    - Card data never enters our system; payment is delegated (analysis §8).
-   - The F2 SQLite database is excluded from version control.
-   - Only demo data (product P1) has been used, so no real personal data has been processed during development.
+   - Catalogue database files are excluded from version control, and no credentials are in the repository.
+   - Only synthetic demonstration data has been used, so no real personal data has been processed during development.
 
 **Design impact for Task 2.**
 
-1. Add a timer boundary on *Corrected product details received*, for example 14 days, ending in *Listing withdrawn – no response*. The process then closes and its data can be cleared.
+1. Add a timer boundary on *Submit corrected product details*, for example 14 days, ending in *Listing withdrawn – no response*. The process then closes and its data can be cleared.
 2. Put only identifiers in process variables (`productId`, `producerId`), not names or contact details. Camunda then holds the minimum.
 3. Define retention periods for traceability records (shelf life plus an incident margin), notifications and audit records, and anonymise afterwards.
 4. Correct §8 of the case-study analysis so it no longer claims that Article 18 requires customer-level records.
+5. Authenticate producers and administrators, and let a producer change only their own products.
 
 ### E5 – Automated decisions affecting producers
 
@@ -177,7 +180,7 @@ This is a design evaluation by computing students, not legal advice. The law is 
 **Evaluation.**
 
 - **Who is affected:** the producers in the case study are small local businesses, so many may have limited digital confidence. The i\* quality *Low admin effort* and the SD dependency *Easy listing process* already capture this.
-- **The gap:** F1 currently uses Camunda Tasklist forms as the producer interface. These are a demonstration tool, not a customer-facing product, and we have not tested them against WCAG.
+- **The gap:** both functionalities use Camunda Tasklist forms as the producer interface. These are a demonstration tool, not a customer-facing product, and we have not tested them against WCAG. Their clear labels, visible validation errors and separate correction tasks help, but are not an accessibility evaluation.
 - **Notifications:** each notification currently goes through a single channel. One channel can exclude producers who cannot use it.
 
 **Design impact for Task 2.**
@@ -194,7 +197,7 @@ Treat accessibility as a requirement in Task 2, not something tested at the end.
 
 **Evaluation.**
 
-- **F2 is strong.** The worker stores each job's result against its job key, and seasonal changes are recorded in `season_events`. Together with Operate's process history, this answers who changed what, when and why.
+- **F2 is strong.** The worker stores each job's result against its job key, seasonal changes are recorded in `season_events`, and notifications pass through a durable outbox. Together with Operate's process history, this answers who changed what, when and why.
 - **F1 relies on Camunda history and the traceability call activity.**
 - **Shared weakness:** Camunda history is subject to the cluster's retention settings, so it is not a durable audit log.
 - **Honesty cuts both ways:** audit records are personal data too (E4), so they also need a retention period.
@@ -208,8 +211,8 @@ Treat accessibility as a requirement in Task 2, not something tested at the end.
 **Evaluation.**
 
 - **Credentials.** Camunda client credentials are loaded from a downloaded configuration file, never written into source, screenshots or GitHub (a rule the team set and kept). The remaining risk is that the credentials file sits on one member's laptop. For Task 2, use per-environment secrets and rotate them when the module ends.
-- **Honest reporting.** The F2 evidence explicitly lists what was **not** proved: no integrated producer application, notifications recorded but not emailed, seasonal timers and the 48-hour timeout not demonstrated. Reporting limits as clearly as successes is the professional standard we are expected to meet, and it prevents over-claiming to the client.
-- **Team process.** F2 stays on its branch until the group agrees to merge (Meeting 07, D1). This protects `main`, but it currently means the submitted repository under-represents the work (model-consistency I-04), so merging is a professional obligation before submission.
+- **Honest reporting.** The evidence distinguishes Python tests (55 passing), embedded route tests, accelerated fixtures and live runs, and lists what was **not** shown live: F1's 24-hour escalation, and real email delivery. Reporting limits as clearly as successes is the professional standard we are expected to meet. It also obliges us to keep evidence documents current: several still describe superseded states (model-consistency I-17).
+- **Team process.** Implementation stays on reviewed branches until the group agrees to merge (Meeting 07, D1; PR #64). This protects `main`, but it currently means `main` under-represents the work (model-consistency I-04), so completing the agreed merge is a professional obligation before submission.
 
 ## 4. Trade-offs between i\* qualities
 
@@ -231,7 +234,7 @@ The requirements below come directly from this evaluation. Each is linked to an 
 1. Allergen snapshot on the order and dispatch note; producer accuracy declaration (E1).
 2. Control body code on listings; scheduled certificate re-verification (E2).
 3. Availability re-checked at checkout; "last updated" shown to customers; one agreed seasonal mechanism (E3, I-03).
-4. Response timeouts on producer waits; identifiers only in process variables; defined retention periods; corrected analysis §8 (E4).
+4. Response timeouts on producer waits; identifiers only in process variables; defined retention periods; producer authentication and product ownership; corrected analysis §8 (E4).
 5. Producer notified when a review is delayed or times out (E5).
 6. A WCAG 2.2 AA producer interface with plain-language errors (E6, I-02).
 7. A durable audit table with its own retention period (E7).
@@ -240,7 +243,7 @@ The requirements below come directly from this evaluation. Each is linked to an 
 ## 6. Limitations of this evaluation
 
 - **Legal positions are summarised from official guidance, not legal advice.** The ICO's guidance on automated decision-making is being updated after the Data (Use and Access) Act 2025, so E5 should be re-checked against the final guidance.
-- **The F2 implementation was evaluated from its branch** and from its stand-up documentation; F1 from the traceability document's Camunda check.
+- **The implementation was evaluated from the integration candidate (PR #64)**, not from `main`. If that branch changes before merging, E3–E5 should be re-checked.
 - **Accessibility (E6) has not been tested.** The verdict is based on the design, not on an audit.
 
 ## References
