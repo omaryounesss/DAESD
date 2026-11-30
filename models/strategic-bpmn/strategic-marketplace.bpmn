@@ -9,8 +9,8 @@
     <bpmn:participant id="Participant_1b659gu" name="Notification Service" />
     <bpmn:messageFlow id="Flow_0z06o2x" name="Product details" sourceRef="Activity_19ahh9q" targetRef="Event_1sm4xih" />
     <bpmn:messageFlow id="Flow_0tuyl2p" name="Stock and season update" sourceRef="Activity_19ahh9q" targetRef="Event_0tpkza5" />
-    <bpmn:messageFlow id="Flow_0209cyd" name="Certification check request" sourceRef="Activity_0hzztq9" targetRef="Participant_19w77yy" />
-    <bpmn:messageFlow id="Flow_1fhgj89" name="Certification result" sourceRef="Participant_19w77yy" targetRef="Activity_0hzztq9" />
+    <bpmn:messageFlow id="Flow_0209cyd" name="Certification verification request" sourceRef="Activity_0hzztq9" targetRef="Participant_19w77yy" />
+    <bpmn:messageFlow id="Flow_1fhgj89" name="Certification verification result" sourceRef="Participant_19w77yy" targetRef="Activity_0hzztq9" />
     <bpmn:messageFlow id="Flow_1w157dw" name="Order and payment details" sourceRef="Activity_0wp9o2o" targetRef="Activity_0j8q2o4" />
     <bpmn:messageFlow id="Flow_12xu4s5" name="Search request" sourceRef="Activity_0wp9o2o" targetRef="Activity_1ln5wjn" />
     <bpmn:messageFlow id="Flow_0bpg93x" name="Matching products" sourceRef="Activity_1ln5wjn" targetRef="Activity_0wp9o2o" />
@@ -509,14 +509,14 @@
         <di:waypoint x="580" y="910" />
         <di:waypoint x="580" y="1410" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="506" y="1290" width="69" height="27" />
+          <dc:Bounds x="488" y="1266" width="86" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1fhgj89_di" bpmnElement="Flow_1fhgj89">
         <di:waypoint x="620" y="1410" />
         <di:waypoint x="620" y="910" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="626" y="1290" width="89" height="14" />
+          <dc:Bounds x="626" y="1266" width="86" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1w157dw_di" bpmnElement="Flow_1w157dw">
