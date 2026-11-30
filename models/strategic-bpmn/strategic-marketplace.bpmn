@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="f127538" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="5c6bc82" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
   <bpmn:collaboration id="Collaboration_0n3855e">
     <bpmn:participant id="Participant_1hov6vn" name="Marketplace" processRef="Process_1o42hvg" />
     <bpmn:participant id="Participant_0girchk" name="Customer" processRef="Process_1cs0ryh" />
@@ -23,8 +23,11 @@
     <bpmn:messageFlow id="Flow_0ryb7z1" name="Issue report" sourceRef="Activity_08640cy" targetRef="Event_14pyod4" />
     <bpmn:messageFlow id="Flow_0alwarw" name="Information request" sourceRef="Activity_0xdohwe" targetRef="Activity_19ahh9q" />
     <bpmn:messageFlow id="Flow_00jzpei" name="Affected-customer alerts" sourceRef="Activity_0xdohwe" targetRef="Participant_1b659gu" />
+    <bpmn:messageFlow id="Flow_1phmj4x" name="Stock alerts" sourceRef="Activity_0xl5lb0" targetRef="Participant_1b659gu" />
+    <bpmn:messageFlow id="Flow_1wz10w0" name="Listing outcome and corrections" sourceRef="Activity_0hzztq9" targetRef="Activity_19ahh9q" />
+    <bpmn:messageFlow id="Flow_0fdgimc" name="Stock update correction request" sourceRef="Activity_0xl5lb0" targetRef="Activity_19ahh9q" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_1o42hvg" isExecutable="true">
+  <bpmn:process id="Process_1o42hvg" isExecutable="false">
     <bpmn:laneSet id="LaneSet_1759x1f">
       <bpmn:lane id="Lane_1t6hrm3" name="Marketplace Administrator">
         <bpmn:flowNodeRef>Activity_0xdohwe</bpmn:flowNodeRef>
@@ -95,6 +98,9 @@
       </bpmn:dataOutputAssociation>
       <bpmn:dataOutputAssociation id="DataOutputAssociation_1bzw6ft">
         <bpmn:targetRef>DataStoreReference_1mzebga</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_0ix91kv">
+        <bpmn:targetRef>DataStoreReference_0vd6cja</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
     </bpmn:subProcess>
     <bpmn:subProcess id="Activity_1ln5wjn" name="Provide product catalogue and search">
@@ -277,7 +283,7 @@
       <bpmndi:BPMNShape id="DataStoreReference_1mzebga_di" bpmnElement="DataStoreReference_1mzebga">
         <dc:Bounds x="1220" y="610" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1213" y="578" width="73" height="27" />
+          <dc:Bounds x="1217" y="575" width="56" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0xa5dzg_di" bpmnElement="Flow_0xa5dzg">
@@ -435,8 +441,8 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_15v08hp_di" bpmnElement="DataInputAssociation_15v08hp">
         <di:waypoint x="625" y="730" />
-        <di:waypoint x="905" y="730" />
-        <di:waypoint x="905" y="830" />
+        <di:waypoint x="898" y="730" />
+        <di:waypoint x="898" y="830" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_0j4e4p4_di" bpmnElement="DataOutputAssociation_0j4e4p4">
         <di:waypoint x="978" y="830" />
@@ -444,10 +450,15 @@
         <di:waypoint x="995" y="740" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_1bzw6ft_di" bpmnElement="DataOutputAssociation_1bzw6ft">
-        <di:waypoint x="925" y="830" />
-        <di:waypoint x="925" y="680" />
+        <di:waypoint x="930" y="830" />
+        <di:waypoint x="930" y="680" />
         <di:waypoint x="1235" y="680" />
         <di:waypoint x="1235" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_0ix91kv_di" bpmnElement="DataOutputAssociation_0ix91kv">
+        <di:waypoint x="914" y="830" />
+        <di:waypoint x="914" y="744" />
+        <di:waypoint x="625" y="744" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_0mydebf_di" bpmnElement="DataInputAssociation_0mydebf">
         <di:waypoint x="625" y="755" />
@@ -608,6 +619,32 @@
         <di:waypoint x="855" y="1410" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="965" y="636" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1phmj4x_di" bpmnElement="Flow_1phmj4x">
+        <di:waypoint x="330" y="1050" />
+        <di:waypoint x="330" y="1320" />
+        <di:waypoint x="700" y="1320" />
+        <di:waypoint x="700" y="1410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="440" y="1326" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1wz10w0_di" bpmnElement="Flow_1wz10w0">
+        <di:waypoint x="600" y="910" />
+        <di:waypoint x="600" y="1080" />
+        <di:waypoint x="750" y="1080" />
+        <di:waypoint x="750" y="1180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="640" y="1048" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0fdgimc_di" bpmnElement="Flow_0fdgimc">
+        <di:waypoint x="370" y="1050" />
+        <di:waypoint x="370" y="1200" />
+        <di:waypoint x="730" y="1200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="420" y="1168" width="89" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
