@@ -16,7 +16,7 @@
 
 **What still needs attention:**
 
-1. **The certification flow labels differ** between the F1 operational model (*Certification check request* / *Certification result*) and the strategic model (*Certification verification request* / *result*) (I-08).
+1. **Three F1 operational flow labels** differ from the strategic and executable models, which already agree with each other (I-08).
 2. **The i\* README row** for *Request manual review* still says "Administrator lane" (I-12).
 3. **Member names** are written in more than one form across documents (I-13).
 
@@ -44,7 +44,7 @@ This review builds on, and replaces, the 24 November review on the integration b
 | C5 | Business rules become gateways at operational and executable level | ✔ | BR-01 *Product details valid?*; BR-02 *Certification verified?*; BR-03 *Retry attempts remaining?*, *Correction attempts exceeded?*; BR-04 *Stock at zero?*; BR-05 *Within season?* |
 | C6 | F2 executable keeps the operational names | ✔ | The lane is *Marketplace Platform* and the event is *Order paid – reduce stock*. Producer forms and message-triggered seasonal updates remain documented refinements. The five F2 message-flow labels were copied into the executable on 7 December, so both levels use the same names. |
 | C7 | F1 executable keeps the operational names | ◐ | All tasks, sub-processes and gateways kept; three producer message events became forms (*Submit product details*, *Submit corrected product details*, *Decide on rejected organic claim*), documented in traceability.md |
-| C8 | Strategic message flows reappear in the operational models | ✘ | Strategic: *Certification verification request* / *Certification verification result*. F1 operational (relabelled 7 December): *Certification check request* / *Certification result*. One side must change (I-08). |
+| C8 | Strategic message flows reappear in the operational models | ✘ | Strategic and F1 executable: *Certification verification request* / *Certification verification result*. F1 operational: *Certification check request* / *Certification result*, and *Product Details* with a capital D. Only the operational model differs (I-08). |
 | C8b | Every operational message flow has a strategic counterpart | ✔ | Sprint 3: strategic flows *Listing outcome and corrections*, *Stock update correction request* and *Stock alerts* added (I-05, I-14) |
 | C9 | Operational message flows can be traced to strategic flows | ✔ | Sprint 3: the operational flows with a strategic counterpart are labelled with the strategic name (F1: *Product details*, certification flows; F2: *Stock and season update*, *Stock alerts*, *Order paid*). The rest are identified by their named send tasks and message events (I-07). |
 | C10 | Data stores match | ◐ | *Product catalogue* and *Traceability records* at every level (capitalisation differs). F1 adds *Certification Records* as an operational refinement. |
@@ -65,7 +65,7 @@ This review builds on, and replaces, the 24 November review on the integration b
 
 | ID | Severity | Issue | Fix | Owner | Status |
 |---|---|---|---|---|---|
-| I-08 | Low | F1 certification flow labels (*Certification check request* / *Certification result*) differ from the strategic labels (*Certification verification request* / *result*) | Relabel the two F1 flows to the strategic names, or revert the two strategic labels; then update traceability row 1.5 | M3 or M1 | Open |
+| I-08 | Low | F1 operational flow labels (*Certification check request*, *Certification result*, *Product Details*) differ from the strategic and executable labels | Relabel the three F1 operational flows to *Certification verification request*, *Certification verification result* and *Product details*, and re-export | M3 | Open |
 | I-12 | Low | i\* README contradicts traceability row 1.7 | Change the row to "inside *Manage product listings*; Administrator user tasks in the operational model" | M2 | Open |
 | I-13 | Low | Member names written differently across documents | One form of each name everywhere | M5 | Open |
 | I-10 | Low | No modelled failure path for notifications | The outbox covers BR-12 in the implementation; a modelled failure path is a Task 2 enhancement | M3, M4 | Deferred to Task 2 |

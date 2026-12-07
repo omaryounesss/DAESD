@@ -180,12 +180,12 @@ The administrator is accountable for every marketplace process even where the pl
 
 ## 8. Legal, ethical, social and professional considerations
 
-These considerations shape the processes above and are evaluated further in Sprint 3.
+These considerations shape the processes above. They are evaluated against the models and implementation in the [LESP evaluation](lesp-evaluation.md).
 
 - **Food information for distance selling.** Food sold online must have its mandatory food information, including allergens, available to the consumer before the purchase is concluded and again at delivery (Regulation (EU) No 1169/2011, as retained in UK law; Bridges and Tingle, 2020). This is why P1 must capture allergen and product details before a product can be published (BR-01).
 - **Organic claims.** In the UK, "organic" can only be applied to products whose production and processing have been inspected and certified by an approved control body (Regulation (EU) 2018/848, as retained in UK law; Business Companion, no date). This justifies the certification check in P1 (BR-02).
-- **Traceability.** Food businesses must be able to identify who supplied a food and to whom they supplied it, and must withdraw unsafe food from sale (Regulation (EC) No 178/2002, Articles 18–19, as retained in UK law). This is why P1 and P4 write to the traceability records and P7 can suspend a product (BR-10, BR-11).
-- **Personal data.** Traceability (BR-10) requires storing who bought what. Under the UK GDPR and the Data Protection Act 2018, this data must be limited to what is needed, kept secure and retained only as long as necessary.
+- **Traceability.** Food businesses must be able to identify the businesses that supplied them and the businesses they supplied ("one step back, one step forward"), and must withdraw unsafe food from sale (Regulation (EC) No 178/2002, Articles 18–19, as retained in UK law). This is why P1 records where each product came from and P7 can suspend a product (BR-11). Linking products to the individual customers who bought them goes beyond this legal minimum: it is our design choice, so that affected customers can be warned quickly (BR-10).
+- **Personal data.** Because BR-10 stores who bought what, it needs its own justification under the UK GDPR and the Data Protection Act 2018: a lawful basis, a clear privacy notice, only the data that is needed, secure storage and deletion after a defined period.
 - **Payments.** Card handling is delegated to the payment provider, so the marketplace does not store payment card data. A sandbox or simulated service is used for this assessment.
 - **Social and professional.** Supporting small local producers, being honest about product claims and responding quickly to safety issues are central to customer trust. Processes must be auditable so that decisions, such as why a product was suspended, can be explained.
 

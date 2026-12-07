@@ -164,7 +164,7 @@ Evidence references are to [case-study-analysis.md](case-study-analysis.md). Eve
 
 **Evaluation — this is our weakest area.**
 
-1. **Customer traceability goes beyond the legal minimum.** Section 8 of the analysis justified customer-level records with Regulation 178/2002, Article 18. That article is narrower than we stated. It requires operators to identify any person from whom they have been supplied with a food (Regulation (EC) No 178/2002, Art. 18), and to have systems and procedures to identify the other businesses to which their products have been supplied (Regulation (EC) No 178/2002, Art. 18). It says nothing about final consumers. Keeping each customer's purchases so they can be contacted in an incident (Use Case 3) is a **design choice**, not a legal requirement, so it needs its own justification:
+1. **Customer traceability goes beyond the legal minimum.** Section 8 of the analysis originally justified customer-level records with Regulation 178/2002, Article 18 (corrected in Sprint 3). That article is narrower than we first stated. It requires operators to identify any person from whom they have been supplied with a food (Regulation (EC) No 178/2002, Art. 18), and to have systems and procedures to identify the other businesses to which their products have been supplied (Regulation (EC) No 178/2002, Art. 18). It says nothing about final consumers. Keeping each customer's purchases so they can be contacted in an incident (Use Case 3) is a **design choice**, not a legal requirement, so it needs its own justification:
    - a lawful basis (contract performance or legitimate interests, with a balancing test);
    - transparency in the privacy notice;
    - a retention period tied to product shelf life, not "forever".
@@ -183,8 +183,7 @@ Evidence references are to [case-study-analysis.md](case-study-analysis.md). Eve
 1. Add a timer boundary on *Submit corrected product details*, for example 14 days, ending in *Listing withdrawn – no response*. The process then closes and its data can be cleared.
 2. Put only identifiers in process variables (`productId`, `producerId`), not names or contact details. Camunda then holds the minimum.
 3. Define retention periods for traceability records (shelf life plus an incident margin), notifications and audit records, and anonymise afterwards.
-4. Correct §8 of the case-study analysis so it no longer claims that Article 18 requires customer-level records.
-5. Authenticate producers and administrators, and let a producer change only their own products.
+4. Authenticate producers and administrators, and let a producer change only their own products.
 
 ### E5 – Automated decisions affecting producers
 
@@ -325,7 +324,7 @@ The requirements below come directly from this evaluation. Each is linked to an 
 1. Allergen snapshot on the order and dispatch note; producer accuracy declaration (E1).
 2. Control body code on listings; scheduled certificate re-verification (E2).
 3. Availability reserved and re-checked at checkout; cancelled reservations reconciled; "last updated" shown to customers (E3).
-4. Response timeouts on producer waits; identifiers only in process variables; defined retention periods; producer authentication and product ownership; corrected analysis §8 (E4).
+4. Response timeouts on producer waits; identifiers only in process variables; defined retention periods; producer authentication and product ownership (E4).
 5. Producer notified when a review is delayed or times out (E5).
 6. A WCAG 2.2 AA producer interface with plain-language errors (E6, I-02).
 7. A durable audit table with its own retention period (E7).
