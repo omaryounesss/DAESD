@@ -12,4 +12,6 @@ Weekly fixed meeting: **Sunday, 17:00–19:00** (agreed in Meeting 02).
 | 06 | Sun 15 Nov 2026 | Online | Sprint 2 review planning | [meeting-06.md](meeting-06.md) |
 | 07 | Mon 23 Nov 2026 | Online | F2 worker walkthrough (lead: Omar Abdelaaty) | [meeting-07.md](meeting-07.md) |
 
+From 24 November 2026 until submission, there were no further meetings. The group kept in daily contact through a WhatsApp group chat while each member finished and merged their Sprint 3 work.
+
 Notes taken by: Mohamed Hamdy (Member 5)

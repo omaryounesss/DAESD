@@ -1,0 +1,269 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="CustomerOrderingDefinitions" targetNamespace="https://uwe.ac.uk/daesd">
+  <bpmn:process id="customer-ordering" name="Place customer order" isExecutable="true">
+    <bpmn:startEvent id="Start" name="Start order">
+      <bpmn:outgoing>Flow_Start_Load</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Load" name="Load available products">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="f2-prepare-order" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Start_Load</bpmn:incoming>
+      <bpmn:outgoing>Flow_Load_Order</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Order" name="Place order">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="f2-place-order" bindingType="deployment" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Load_Order</bpmn:incoming>
+      <bpmn:outgoing>Flow_Order_Validate</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Validate" name="Check stock and season">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="f2-validate-order" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Order_Validate</bpmn:incoming>
+      <bpmn:outgoing>Flow_Validate_Valid</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Valid" name="Order valid?" default="Flow_Valid_Reject">
+      <bpmn:incoming>Flow_Validate_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid_PayChoice</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Valid_Reject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="PayChoice" name="Choose payment outcome">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="f2-demo-payment" bindingType="deployment" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Valid_PayChoice</bpmn:incoming>
+      <bpmn:outgoing>Flow_PayChoice_Authorize</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Authorize" name="Authorize simulated payment">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="f2-authorize-payment" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_PayChoice_Authorize</bpmn:incoming>
+      <bpmn:outgoing>Flow_Authorize_Paid</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Paid" name="Authorized?" default="Flow_Paid_Reject">
+      <bpmn:incoming>Flow_Authorize_Paid</bpmn:incoming>
+      <bpmn:outgoing>Flow_Paid_Reserve</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Paid_Reject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Reserve" name="Reserve available quantity">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="f2-reserve-order" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Paid_Reserve</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reserve_Reserved</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Reserved" name="Reserved?" default="Flow_Reserved_Void">
+      <bpmn:incoming>Flow_Reserve_Reserved</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reserved_Capture</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Reserved_Void</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Capture" name="Capture simulated payment">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="f2-settle-payment" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Reserved_Capture</bpmn:incoming>
+      <bpmn:outgoing>Flow_Capture_Handoff</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Handoff" name="Queue paid order for inventory">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="f2-queue-paid-order" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Capture_Handoff</bpmn:incoming>
+      <bpmn:outgoing>Flow_Handoff_Result</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="Result" name="View accepted order">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="f2-order-result" bindingType="deployment" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Handoff_Result</bpmn:incoming>
+      <bpmn:outgoing>Flow_Result_Done</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Done" name="Order accepted">
+      <bpmn:incoming>Flow_Result_Done</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Void" name="Cancel authorization">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="f2-settle-payment" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Reserved_Void</bpmn:incoming>
+      <bpmn:outgoing>Flow_Void_Reject</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Reject" name="View rejected order">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="f2-order-result" bindingType="deployment" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Void_Reject</bpmn:incoming>
+      <bpmn:incoming>Flow_Valid_Reject</bpmn:incoming>
+      <bpmn:incoming>Flow_Paid_Reject</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reject_Declined</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Declined" name="Order rejected">
+      <bpmn:incoming>Flow_Reject_Declined</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Start_Load" sourceRef="Start" targetRef="Load" />
+    <bpmn:sequenceFlow id="Flow_Load_Order" sourceRef="Load" targetRef="Order" />
+    <bpmn:sequenceFlow id="Flow_Order_Validate" sourceRef="Order" targetRef="Validate" />
+    <bpmn:sequenceFlow id="Flow_Validate_Valid" sourceRef="Validate" targetRef="Valid" />
+    <bpmn:sequenceFlow id="Flow_PayChoice_Authorize" sourceRef="PayChoice" targetRef="Authorize" />
+    <bpmn:sequenceFlow id="Flow_Authorize_Paid" sourceRef="Authorize" targetRef="Paid" />
+    <bpmn:sequenceFlow id="Flow_Reserve_Reserved" sourceRef="Reserve" targetRef="Reserved" />
+    <bpmn:sequenceFlow id="Flow_Capture_Handoff" sourceRef="Capture" targetRef="Handoff" />
+    <bpmn:sequenceFlow id="Flow_Handoff_Result" sourceRef="Handoff" targetRef="Result" />
+    <bpmn:sequenceFlow id="Flow_Result_Done" sourceRef="Result" targetRef="Done" />
+    <bpmn:sequenceFlow id="Flow_Void_Reject" sourceRef="Void" targetRef="Reject" />
+    <bpmn:sequenceFlow id="Flow_Reject_Declined" sourceRef="Reject" targetRef="Declined" />
+    <bpmn:sequenceFlow id="Flow_Valid_PayChoice" sourceRef="Valid" targetRef="PayChoice">
+      <bpmn:conditionExpression>=orderValid</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Valid_Reject" sourceRef="Valid" targetRef="Reject" />
+    <bpmn:sequenceFlow id="Flow_Paid_Reserve" sourceRef="Paid" targetRef="Reserve">
+      <bpmn:conditionExpression>=paymentAuthorized</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Paid_Reject" sourceRef="Paid" targetRef="Reject" />
+    <bpmn:sequenceFlow id="Flow_Reserved_Capture" sourceRef="Reserved" targetRef="Capture">
+      <bpmn:conditionExpression>=orderAccepted</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Reserved_Void" sourceRef="Reserved" targetRef="Void" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="OrderingDiagram">
+    <bpmndi:BPMNPlane id="OrderingPlane" bpmnElement="customer-ordering">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="50" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Load_di" bpmnElement="Load">
+        <dc:Bounds x="130" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Order_di" bpmnElement="Order">
+        <dc:Bounds x="320" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Validate_di" bpmnElement="Validate">
+        <dc:Bounds x="510" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Valid_di" bpmnElement="Valid">
+        <dc:Bounds x="700" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PayChoice_di" bpmnElement="PayChoice">
+        <dc:Bounds x="810" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Authorize_di" bpmnElement="Authorize">
+        <dc:Bounds x="1000" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Paid_di" bpmnElement="Paid">
+        <dc:Bounds x="1190" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reserve_di" bpmnElement="Reserve">
+        <dc:Bounds x="1300" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reserved_di" bpmnElement="Reserved">
+        <dc:Bounds x="1490" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Capture_di" bpmnElement="Capture">
+        <dc:Bounds x="1600" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Handoff_di" bpmnElement="Handoff">
+        <dc:Bounds x="1790" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Result_di" bpmnElement="Result">
+        <dc:Bounds x="1980" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Done_di" bpmnElement="Done">
+        <dc:Bounds x="2170" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Void_di" bpmnElement="Void">
+        <dc:Bounds x="1600" y="280" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reject_di" bpmnElement="Reject">
+        <dc:Bounds x="1980" y="280" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
+        <dc:Bounds x="2170" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Load_di" bpmnElement="Flow_Start_Load">
+        <di:waypoint x="86" y="160" />
+        <di:waypoint x="130" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Load_Order_di" bpmnElement="Flow_Load_Order">
+        <di:waypoint x="270" y="160" />
+        <di:waypoint x="320" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Order_Validate_di" bpmnElement="Flow_Order_Validate">
+        <di:waypoint x="460" y="160" />
+        <di:waypoint x="510" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Validate_Valid_di" bpmnElement="Flow_Validate_Valid">
+        <di:waypoint x="650" y="160" />
+        <di:waypoint x="700" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PayChoice_Authorize_di" bpmnElement="Flow_PayChoice_Authorize">
+        <di:waypoint x="950" y="160" />
+        <di:waypoint x="1000" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorize_Paid_di" bpmnElement="Flow_Authorize_Paid">
+        <di:waypoint x="1140" y="160" />
+        <di:waypoint x="1190" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reserve_Reserved_di" bpmnElement="Flow_Reserve_Reserved">
+        <di:waypoint x="1440" y="160" />
+        <di:waypoint x="1490" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Capture_Handoff_di" bpmnElement="Flow_Capture_Handoff">
+        <di:waypoint x="1740" y="160" />
+        <di:waypoint x="1790" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handoff_Result_di" bpmnElement="Flow_Handoff_Result">
+        <di:waypoint x="1930" y="160" />
+        <di:waypoint x="1980" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Result_Done_di" bpmnElement="Flow_Result_Done">
+        <di:waypoint x="2120" y="160" />
+        <di:waypoint x="2170" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Void_Reject_di" bpmnElement="Flow_Void_Reject">
+        <di:waypoint x="1740" y="320" />
+        <di:waypoint x="1980" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reject_Declined_di" bpmnElement="Flow_Reject_Declined">
+        <di:waypoint x="2120" y="320" />
+        <di:waypoint x="2170" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_PayChoice_di" bpmnElement="Flow_Valid_PayChoice">
+        <di:waypoint x="750" y="160" />
+        <di:waypoint x="810" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_Reject_di" bpmnElement="Flow_Valid_Reject">
+        <di:waypoint x="725" y="185" />
+        <di:waypoint x="725" y="255" />
+        <di:waypoint x="2050" y="255" />
+        <di:waypoint x="2050" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Paid_Reserve_di" bpmnElement="Flow_Paid_Reserve">
+        <di:waypoint x="1240" y="160" />
+        <di:waypoint x="1300" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Paid_Reject_di" bpmnElement="Flow_Paid_Reject">
+        <di:waypoint x="1215" y="185" />
+        <di:waypoint x="1215" y="235" />
+        <di:waypoint x="2050" y="235" />
+        <di:waypoint x="2050" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reserved_Capture_di" bpmnElement="Flow_Reserved_Capture">
+        <di:waypoint x="1540" y="160" />
+        <di:waypoint x="1600" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reserved_Void_di" bpmnElement="Flow_Reserved_Void">
+        <di:waypoint x="1515" y="185" />
+        <di:waypoint x="1515" y="215" />
+        <di:waypoint x="1670" y="215" />
+        <di:waypoint x="1670" y="280" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
