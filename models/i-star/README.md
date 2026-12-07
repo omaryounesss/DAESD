@@ -61,6 +61,6 @@ The SR goals and tasks match the strategic BPMN and will match the operational B
 | *Product published* / *Process product listing* | Manage product listings |
 | *Availability kept accurate* / *Update availability automatically* | Manage inventory and availability |
 | *Check with certification service* | Message flows to the Organic Certification Service |
-| *Request manual review* | Administrator lane |
+| *Request manual review* | Inside *Manage product listings*; Administrator user tasks in the operational model |
 | *Reduce stock by purchased quantity* | Data association *Process orders and payments* → *Product catalogue* (Task 2 integration point) |
 | *Send low-stock notification* | Message flows to the Notification Service |
