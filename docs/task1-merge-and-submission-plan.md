@@ -20,7 +20,7 @@ The review branch's 23 source-model blobs match main at inspection. This is a fi
 
 ## Recommended integration sequence
 
-1. Freeze an agreed review commit and record its SHA. Complete the [model decisions](task1-model-consistency-review.md), permitted-AI review and contributor checks first. Do not wait for an operational-model merge that has already reached main.
+1. Freeze an agreed review commit and record its SHA. Complete the [model decisions](model-consistency.md), permitted-AI review and contributor checks first. Do not wait for an operational-model merge that has already reached main.
 2. Resolve PR #60 with its author/maintainer before combining executable branches. Compare its F1 files against the connected equivalents in camunda/f1, the certificate service and test sources already included by PR #64. Preserve original authorship/history. Decide explicitly whether to retain it as historical/superseded work or integrate any unique changes. Do not blindly merge both directory layouts or close another proposal without agreement.
 3. After approval, merge PR #64 into the F2 feature branch as currently targeted. Resolve conflicts preserving connected F1 publication (`f1-publish-product`), current F2 native forms and message-based scheduler. Keep the original source-model files intact unless their authors approve an intentional change.
 4. Open a separate final F2-feature -> main integration PR. Review the complete diff, ensure any desired F1/service history is represented, remove ambiguous duplicate deployment paths and choose one documented setup. Keep credentials, live databases, build outputs and Python caches out of the commit.
@@ -36,7 +36,7 @@ The review branch's 23 source-model blobs match main at inspection. This is a fi
 - [ ] No competing or obsolete deployment bundle is presented as the current executable.
 - [ ] Credentials, tokens, producer personal information and live database files excluded; screenshots reviewed.
 - [ ] Checks and reproducible evidence linked; historical, native, mocked and accelerated results clearly distinguished.
-- [ ] [Coverage](task1-coverage-checklist.md), [LESP](task1-lesp-considerations.md) and [consistency decisions](task1-model-consistency-review.md) reviewed.
+- [ ] [Coverage](task1-coverage-checklist.md), [LESP](lesp-evaluation.md) and [consistency decisions](model-consistency.md) reviewed.
 - [ ] Contribution matrix agreed and individually signed; AI acknowledgement accurately covers actual assistance.
 - [ ] Demo duration/arrangement confirmed; all members rehearse their own explanations.
 - [ ] Final repository link and exact submission commit checked through the required submission route.
