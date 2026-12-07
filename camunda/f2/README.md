@@ -1,24 +1,24 @@
 # F2 executable inventory - current runbook
 
-Current implementation: Tasklist producer forms, persistent message-based seasonal scheduling, and a separate local simulated Notification Service.
+The executable inventory process uses native producer forms, persistent seasonal scheduling and separate simulated payment and notification services. The checkout process delegates stock deduction to inventory.
 
 ## Start
 
-Stop the previous shared inventory worker with Ctrl+C. From the repository root in PowerShell run:
+From the repository root, deploy the complete checkout/inventory bundle when a deployment is required:
 
 ```powershell
-& ".\services\inventory-service\activate-f2.cmd"
+python scripts/deploy_ordering.py
 ```
 
-This deploys exactly two BPMNs and three forms to the existing UWE cluster, then launches the shared F1/F2 worker and the local notification simulator. Expect DEPLOYED, CONNECTED and NOTIFICATIONS ready. Credentials stay outside the repository: set `DAESD_CAMUNDA_CREDENTIALS` to the path of your credentials file (otherwise the launchers look in your Downloads folder). Startup does not seed or reset products. Use one worker per catalogue.
+This deploys three BPMNs and six forms together. Before deploying to an existing cluster, confirm that no obsolete inventory process IDs retain competing start subscriptions; see the [checkout guide](../../docs/camunda-documentation/customer-ordering.md). The inventory-only deployment script remains available for isolated inventory testing.
 
-For a restart without deployment, run `services/inventory-service/start-f2.cmd`. The launcher starts its own hidden local notification process only if the service is absent, and stops that process when the worker exits. Receipts persist in its separate SQLite file.
+Start or restart the shared worker using `services/inventory-service/start-f2.cmd`. Stop any competing worker first. The launcher reads the credentials file named by `DAESD_CAMUNDA_CREDENTIALS` (otherwise the default file in your Downloads folder), starts the simulated notification and payment services as needed (ports 8765 and 8766), and uses the persistent catalogue. Startup does not seed or reset products. Use one worker per catalogue.
 
 ## Producer and administrator
 
 In Tasklist > Processes, search `inventory-seasonal-availability` and start the process. The worker loads catalogue product choices and generates an update ID. Complete **Update stock and seasonal availability** with a new total quantity and inclusive dates. Invalid dates open **Correct stock and seasonal availability** with errors and submitted values. Three invalid attempts open **Review invalid stock update**. Allow another correction or reject; review has an interrupting PT48H deadline.
 
-Forms are `f2-stock-update`, `f2-stock-correction`, `f2-inventory-review`. All use deployment binding and must be deployed with the BPMNs. Native Tasklist submission, correction and administrator review were verified live on 24 November; see the [evidence register](../../docs/camunda-documentation/evidence-register.md).
+Forms are `f2-stock-update`, `f2-stock-correction`, `f2-inventory-review`. All use deployment binding and must be deployed with the BPMNs. Native Tasklist submission/correction and administrator allowance were verified on version 2 on 24 November; see the live report.
 
 Producer submission and correction are in the producer lane; catalogue loading and business logic are in the platform lane. The original black-box Producer participant remains in the operational artefact. This is an explicit executable refinement, not exact diagram identity. Product ownership enforcement remains outside this shared-cluster classroom demo.
 
@@ -49,10 +49,11 @@ Customer checkout reserves units before capture and queues a paid-order message.
 
 ## Verification and sources
 
-- `python -m unittest discover -s tests -p 'test_*.py'`: covers stale seasonal messages, queue/execute separation, restart and retry, notification deduplication, deployment bundles and lane/layout contracts.
-- From `tests/camunda-f2`: `mvn -Dtest=ModelValidationTest test` validates the deployed models.
+- `python -m unittest discover -s tests -p 'test_*.py'`: 53 passed on 7 December; covers stale seasonal messages, queue/execute separation, restart/retry intent, notification lost-response deduplication, deployment bundle and lane/layout contracts.
+- From `tests/camunda-f2`: `mvn -o -Dtest=ModelValidationTest test`: parser/schema validation passed.
 - All suites run in CI on every push (`.github/workflows/task1-verification.yml`).
 - [Evidence register](../../docs/camunda-documentation/evidence-register.md)
 - [Executable mapping](../../docs/camunda-documentation/f2-tasklist-refinement.md)
+- [7 December checkout rehearsal](../../docs/evidence/2026-12-07-f2-checkout.json): four completed scenarios, with payment and low/zero-stock receipts.
 - Rebuild execution files using `python scripts/build_f2.py`.
 

@@ -1,23 +1,21 @@
-> F1 processes and forms are in `camunda/f1/processes` and `camunda/f1/forms`. The shared inventory worker is started from the [F2 runbook](../f2/README.md). The test results below were recorded on 15 November 2026.
+> Integrated F1 resources are under `camunda/f1/processes` and `camunda/f1/forms`. The shared inventory worker is started from the [F2 runbook](../f2/README.md). The test results below were recorded on 15 November 2026.
 
 # Camunda 8 Processes and Forms
 
 Executable processes for Use Case 1. Owner: Omar Fathy (M4).
 
-```
-camunda/
-├── processes/
-│   ├── product-listing-publication.bpmn   F1: product listing, validation and publication
-│   └── record-product-traceability.bpmn   Called by F1 to store traceability data
-└── forms/                                 Camunda Forms used by the user tasks
+```text
+camunda/f1/
+  processes/  product-listing-publication.bpmn, record-product-traceability.bpmn
+  forms/      Six Camunda Forms
 ```
 
-Both processes refine Zain's operational models (`models/operational-bpmn/functionality-1/`). The connected publication task additionally uses the shared `f1-publish-product` worker to persist the catalogue before successful-publication notification. The shared inventory worker must be running. Design notes and the inherited certification contract: [docs/camunda-documentation/camunda-variables.md](../../docs/camunda-documentation/camunda-variables.md). Current persistence, evidence limits and setup: [evidence register](../../docs/camunda-documentation/evidence-register.md).
+Both processes refine Zain's operational models (`models/operational-bpmn/functionality-1/`). The connected publication task additionally uses the shared `f1-publish-product` worker to persist the catalogue before successful-publication notification. The shared inventory worker must be running. Design notes and the inherited certification contract: [docs/camunda-variables.md](../../docs/camunda-documentation/camunda-variables.md). Current evidence and its limits: [evidence register](../../docs/camunda-documentation/evidence-register.md).
 
 ## Deploying to Camunda 8 SaaS (Web Modeler)
 
 1. Upload all 8 files (6 forms, 2 processes) into one Web Modeler project.
-2. Click **Deploy** on the project and choose the environment. Every file in the project is deployed together. If you deploy files one at a time instead, deploy the forms first, then `record-product-traceability.bpmn`, then `product-listing-publication.bpmn`: the user tasks link to forms by ID and the call activity links to the traceability process by ID.
+2. Click **Deploy** on the project and choose the environment. Every file in the project is deployed together. Deploy both processes and all six forms together because the forms are deployment-bound.
 3. Start `product-listing-publication` with **Run**.
 4. In **Tasklist**, open each task and click **Assign to me** before filling it in. Forms stay read-only until the task is assigned.
 5. Follow the instance in **Operate**.

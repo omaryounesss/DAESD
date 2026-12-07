@@ -34,7 +34,7 @@ Full role breakdown: [docs/roles.md](docs/roles.md)
 | `services/certification-service/` | Simulated organic-certification service (Java job worker) |
 | `services/inventory-service/` | Shared inventory worker, season scheduler and notification service (Python) |
 | `tests/` | Test plan, automated tests and screenshot evidence |
-| `docs/` | Analysis, scope, traceability, model consistency, LESP evaluation, demo guide, meetings, contribution matrix |
+| `docs/` | Analysis, scope, traceability, model consistency, LESP evaluation, Camunda documentation and evidence, meetings, contribution matrix |
 | `scripts/` | Build and deployment helpers |
 
 ## Running the artefacts
@@ -49,7 +49,7 @@ All processes run on the **UWE Frenchay 2026** Camunda 8 cluster (region `lhr-1`
 | Customer ordering (paid orders that reduce stock) | [docs/camunda-documentation/customer-ordering.md](docs/camunda-documentation/customer-ordering.md) |
 
 Quick start:
-1. Deploy the F1 and F2 bundles (see the runbooks or `scripts/deploy_f1.py`, `scripts/deploy_f2.py`).
+1. Deploy the F1 and F2 bundles (see the runbooks or `scripts/deploy_f1.py`, `scripts/deploy_ordering.py`).
 2. Start the certification service and the inventory worker, and keep both running.
 3. In Tasklist, start **product-listing-publication** (F1); in Operate, follow the instance.
 
@@ -60,7 +60,7 @@ Quick start:
 | Test plan: every alternative and exception path, with owner and evidence | [tests/test-plan.md](tests/test-plan.md) |
 | Execution and test evidence, with live instance keys | [docs/camunda-documentation/evidence-register.md](docs/camunda-documentation/evidence-register.md) |
 | F1 screenshots from UWE Frenchay 2026 | [tests/evidence/camunda-f1/](tests/evidence/camunda-f1/) |
-| Live checkout run on the UWE cluster (7 Dec) | [docs/evidence/2026-12-07-f2-checkout.json](docs/evidence/2026-12-07-f2-checkout.json) |
+| [Checkout rehearsal (7 Dec)](docs/evidence/2026-12-07-f2-checkout.json) | Four completed scenarios, simulated payment and notification receipts |
 | Certification service tests (17) | `cd services/certification-service && mvn test` |
 
 ## Models and consistency
@@ -89,4 +89,4 @@ Quick start:
 
 ## Contribution
 
-The signed contribution matrix is in [docs/contribution-matrix-signed.pdf](docs/contribution-matrix-signed.pdf) (added once all five members have signed). Percentages were agreed from repository evidence, project records and sprint participation.
+The [contribution matrix template](docs/contribution-matrix-template.docx) supports the final group agreement. Each member must confirm their contribution and sign the final matrix before submission.
