@@ -115,6 +115,91 @@ The reusable stock-checking process is documented separately in `models/operatio
 
 **Status:** Functionality 1 and Functionality 2 operational BPMN designs completed and mapped. Executable Camunda implementation remains a separate group activity.
 
+#
+
+### Sprint 3 — Operational Model Consistency Review (Zaineldin Sharaf)
+
+The operational BPMN models for Functionality 1 and Functionality 2 have been reviewed against the intended business behaviour and the executable integration refinements documented in Section 7.
+
+The review focuses on maintaining semantic consistency between modelling levels, preserving the agreed functional scope and ensuring that implementation-level refinements remain consistent with the original operational designs.
+
+**Review of executable integration supplement**
+
+| Traceability Row | Review Area | Operational Model Author Assessment |
+|---|---|---|
+| 2.3 | Notification responsibilities | Consistent with the intended distinction between producer-facing listing communication in F1 and dedicated stock-related notifications in F2. |
+| 2.4 | Seasonal availability automation | Consistent with the intended automatic availability changes at the beginning and end of a product's seasonal availability period. |
+| 2.5 | Ordering and inventory integration | Consistent with the intended message-triggered stock reduction workflow and the separation between inventory management and customer ordering responsibilities. |
+
+**Notification channel consistency**
+
+The direct producer communication represented in Functionality 1 and the separate Notification Service represented in Functionality 2 serve different operational purposes.
+
+Functionality 1 communicates information associated with the listing lifecycle, including correction requests, certification decisions and publication outcomes.
+
+Functionality 2 generates stock-related alerts in response to inventory conditions without requiring a producer response within the same process instance.
+
+The distinction is therefore consistent with the communication responsibilities represented in the operational models.
+
+**Seasonal automation consistency**
+
+The original operational BPMN represents seasonal availability changes through the timer start events *Season start reached* and *Season end reached*.
+
+The scheduler-driven mechanism described in Section 7 represents an implementation-level refinement of these operational triggers.
+
+The intended business behaviour remains consistent:
+
+- Products become available at the beginning of their season when stock is greater than zero.
+- Products become unavailable when their seasonal availability period ends.
+- Seasonal availability changes do not depend on a producer submitting another stock update.
+
+Although the technical mechanism differs from the original operational representation, the documented business outcomes remain consistent.
+
+**Ordering integration consistency**
+
+The operational message start event *Order paid – reduce stock* establishes the integration boundary between inventory management and the strategic subprocess *Process orders and payments*.
+
+The Payment Provider pool represents an abstraction of the external interaction associated with a successful order.
+
+The executable integration described in Section 7 introduces further detail regarding order identification, stock reservation and stock deduction.
+
+These refinements support the intended inventory management behaviour without requiring the complete ordering and payment workflow to be incorporated into the original UC1 operational model.
+
+**Consistency across modelling levels**
+
+The operational BPMN models expand the strategic subprocesses *Manage product listings* and *Manage inventory and availability* through detailed validation activities, decision gateways, correction loops, exception handling and external service interactions.
+
+Differences in modelling detail are expected because each modelling level serves a different purpose within the enterprise development process.
+
+The operational models establish the intended business behaviour, while the executable Camunda implementation introduces the technical mechanisms required to realise that behaviour.
+
+Consistency is therefore assessed through the preservation of business responsibilities, process outcomes and integration boundaries, rather than requiring identical representations at every modelling level.
+
+**Supporting operational documentation**
+
+The operational BPMN documentation has been extended during Sprint 3 to provide additional evidence of design rationale, model validation and integration readiness.
+
+| Document | Contribution |
+|---|---|
+| [Operational BPMN README](../models/operational-bpmn/README.md) | Process descriptions, participant responsibilities, design rationale and integration boundaries |
+| [Operational Model Validation](../models/operational-bpmn/operational-model-validation.md) | Static inspection and scenario-based validation of operational process paths |
+| [Operational Design Decisions](../models/operational-bpmn/operational-design-decisions.md) | Technical justification of BPMN modelling techniques and alternative approaches |
+| [Design Evaluation and Future Development](../models/operational-bpmn/design-evaluation-and-future-development.md) | Evaluation of operational designs and opportunities for subsequent marketplace development |
+
+These documents complement the existing traceability mappings by providing additional evidence of the reasoning, validation and evaluation associated with the operational modelling contribution.
+
+**Review outcome**
+
+The explanations provided in Section 7, specifically rows 2.3, 2.4 and 2.5, are accepted from the operational BPMN design perspective.
+
+The documented implementation refinements are consistent with the intended business outcomes and integration boundaries of the original operational models.
+
+No further changes to the operational process logic are considered necessary in response to these three reviewed items.
+
+**Operational model author review status:** Complete — accepted from the M3 design perspective (7 December 2026).
+
+This acceptance concerns semantic consistency and intended operational behaviour. Executable testing, deployment verification and final group-level readiness remain separate review activities.
+
 
 #
 
