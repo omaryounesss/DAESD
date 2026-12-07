@@ -1,6 +1,6 @@
 # DaESD Group Project: Bristol Regional Food Network
 
-**Module:** UFCFTR-30-3 Distributed and Enterprise Software Development (UWE Bristol, 2026â€“27)
+**Module:** UFCFTR-30-3 Distributed and Enterprise Software Development (UWE Bristol, 2026–27)
 **Assessment:** Task 1, Group Project and In-class Demonstration
 **Use case:** Use Case 1, Producer Product Listing and Inventory Management
 
@@ -29,17 +29,17 @@ Full role breakdown: [docs/roles.md](docs/roles.md)
 
 ```
 DAESD/
-â”œâ”€â”€ models/       Strategic BPMN, i* (SD/SR) and operational BPMN models
-â”œâ”€â”€ camunda/      Executable Camunda 8 BPMN files and Forms
-â”œâ”€â”€ services/     Simulated organic-certification service and other service-task code
-â”œâ”€â”€ tests/        Test cases and testing evidence
-â”œâ”€â”€ docs/         Sprint plan, roles, meeting notes, contribution matrix
-â””â”€â”€ scripts/      Helper scripts (e.g. backlog setup)
+├── models/       Strategic BPMN, i* (SD/SR) and operational BPMN models
+├── camunda/      Executable Camunda 8 BPMN files and Forms
+├── services/     Simulated organic-certification service and other service-task code
+├── tests/        Test cases and testing evidence
+├── docs/         Sprint plan, roles, meeting notes, contribution matrix
+└── scripts/      Helper scripts (e.g. backlog setup)
 ```
 
 ## Project management
 
-- **Kanban board:** [DAESD â€“ Use Case 1 Board](https://github.com/users/MOHAMEDAHMED947/projects/1)
+- **Kanban board:** [DAESD – Use Case 1 Board](https://github.com/users/MOHAMEDAHMED947/projects/1)
 - **Backlog:** [GitHub Issues](https://github.com/omaryounesss/DAESD/issues), labelled by priority, type and member
 - **Sprints:** [GitHub Milestones](https://github.com/omaryounesss/DAESD/milestones) (Sprint 1, 2, 3)
 - **Sprint plan:** [docs/sprint-plan.md](docs/sprint-plan.md)
@@ -62,7 +62,7 @@ Current integration is on `review/task1-integration-evidence-20261124` (PR #64),
 
 ## Contribution
 
-Task 1 review material: [legal, ethical, social and professional considerations](docs/task1-lesp-considerations.md), [demonstration guide](docs/task1-demo-guide.md), [live integration evidence](docs/task1-final-live-check-2026-11-24.md) and [remaining group actions](docs/task1-final-readiness.md). The 24 November review version is prepared for feedback; it is not a group approval or final submission.
+Task 1 review material: [legal, ethical, social and professional evaluation](docs/lesp-evaluation.md), [demonstration guide](docs/task1-demo-guide.md), [live integration evidence](docs/task1-final-live-check-2026-11-24.md) and [remaining group actions](docs/task1-final-readiness.md). The 24 November review version is prepared for feedback; it is not a group approval or final submission.
 
 Every member commits their own work from their own GitHub account. Final percentages are agreed using commit history, issues and meeting records. See [docs/contribution-matrix-template.docx](docs/contribution-matrix-template.docx).
 

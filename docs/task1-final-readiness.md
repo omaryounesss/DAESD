@@ -25,14 +25,14 @@ Submission deadline in the supplied brief: before 14:00 UK time on 10 December 2
 | Individual and group rehearsal | Fresh F1 version-11 verified/rejected organic routes and both manual outcomes were exercised with the actual certification worker. Repeat the agreed demonstration with members present; the 24-hour F1 escalation was not newly observed live |
 | Review and merge order | Work is in draft PR #64 targeting the F2 feature branch. Main has not been merged; PR #60 and group integration order need coordinated review |
 | Signed contribution matrix | Members must agree truthful contributions and sign for themselves |
-| LESP and individual rehearsal | The complete [LESP review document](task1-lesp-considerations.md) is prepared with official references. Members must review the reasoning, resolve permitted-AI/authorship questions against the brief and rehearse their explanation |
+| LESP and individual rehearsal | The complete [LESP review document](lesp-evaluation.md) is prepared with official references. Members must review the reasoning, resolve permitted-AI/authorship questions against the brief and rehearse their explanation |
 | Final runtime presentation | Modeler layout and documentation were corrected on 24 November; the obsolete incoming correction message was removed. The connected F1-to-F2 journey was exercised after recovery. Deploy/rehearse the agreed final bundles together; presentation-only Modeler changes are not retroactive changes to existing instances |
 
 Do not add more forms merely to increase their count. Protect time for a coherent, repeatable demonstration: F1 publishes -> producer updates/corrects -> catalogue changes -> availability decision -> notification receipt; then show review, seasonal and duplicate/timeout evidence.
 
 This is a classroom system, with a single shared SQLite worker and a local simulated notification channel. Producer product-ownership enforcement, real payment-provider orchestration, email/SMS and production high availability are not claimed. Overselling is currently rejected as an incident without negative stock; upstream compensation/reservation remains an integration design issue.
 
-## Final package checks â€” 24 November
+## Final package checks — 24 November
 
 - 45 Python tests pass after the layout/message cleanup.
 - Camunda parser/schema validation passes for all four F1/F2 executable BPMNs (one Java validation test).
@@ -45,7 +45,7 @@ This is a classroom system, with a single shared SQLite worker and a local simul
 
 The following proposals are prepared so members can review concrete work:
 
-- [Model consistency review and C1-C8 decisions](task1-model-consistency-review.md)
+- [Model consistency review and C1-C8 decisions](model-consistency.md)
 - [Evidence-based contribution proposal](task1-contribution-proposal.md)
 - [Merge order and final submission checklist](task1-merge-and-submission-plan.md)
 - [Timed demonstration and proposed speaker roles](task1-timed-demonstration.md)

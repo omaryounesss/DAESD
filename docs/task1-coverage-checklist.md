@@ -17,9 +17,9 @@ Review version, 24 November 2026. Based on existing recorded checks; preparing t
 | Variables and data flow | Controlled form outputs, listing/update/order IDs, certification correlation, catalogue and receipt records | Identity/producer ownership is not enforced by form/lane grouping |
 | Alternatives/exceptions | See route matrix below | Timer and outage evidence must retain its qualifications |
 | Relevant users/components/external services | Producer and administrator; certification/notification simulations; paid-order message boundary | Synthetic service outcomes do not establish real certification or human delivery |
-| i* -> strategic -> operational -> executable consistency | Traceability and source-content review; source models unchanged | Close C1-C8 in the [consistency review](task1-model-consistency-review.md) |
+| i* -> strategic -> operational -> executable consistency | Traceability and source-content review; source models unchanged | Close C1-C8 in the [consistency review](model-consistency.md) |
 | Task 2 readiness | Reusable messages, process IDs, product catalogue and service contracts | Agree ownership, stock reservation/payment compensation and authoritative certification |
-| LESP | Complete sourced [discussion](task1-lesp-considerations.md) | Members review and explain; resolve permitted-AI questions against the brief |
+| LESP | Complete sourced [discussion](lesp-evaluation.md) | Members review and explain; resolve permitted-AI questions against the brief |
 | Complete/auditable repository | Review PR #64 includes code, forms, models, sources, runbooks and evidence references | Final main candidate, exports, signed contributions and submission commit still need the agreed process |
 
 ## Route matrix

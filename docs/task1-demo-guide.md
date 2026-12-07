@@ -72,7 +72,7 @@ Offline mode requires dependencies already cached. The full embedded process tes
 
 ## Legal, ethical, social and professional considerations
 
-The complete [LESP review document](task1-lesp-considerations.md) explains the legal sources, implementation choices, stakeholder impacts, authorship/evidence responsibilities and Task 2 actions. For the demonstration, explain the link between each safeguard and the harm it reduces: accurate claims, protected information, usable corrections, fair outage handling and auditable decisions. Distinguish existing safeguards from future work and simulated outcomes from real certification or delivery.
+The complete [LESP review document](lesp-evaluation.md) explains the legal sources, implementation choices, stakeholder impacts, authorship/evidence responsibilities and Task 2 actions. For the demonstration, explain the link between each safeguard and the harm it reduces: accurate claims, protected information, usable corrections, fair outage handling and auditable decisions. Distinguish existing safeguards from future work and simulated outcomes from real certification or delivery.
 
 ## Group-only completion
 
