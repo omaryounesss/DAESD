@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "productId": "ORDER-VERIFY-e8bf517acc76",
+  "cases": [
+    {
+      "case": "success",
+      "processInstanceKey": "4503599684666287",
+      "requestedQuantity": 3,
+      "accepted": true,
+      "stock": 1,
+      "state": "COMPLETED"
+    },
+    {
+      "case": "declined",
+      "processInstanceKey": "4503599684666617",
+      "requestedQuantity": 1,
+      "accepted": false,
+      "stock": 1,
+      "state": "COMPLETED"
+    },
+    {
+      "case": "insufficient-stock",
+      "processInstanceKey": "6755399498345651",
+      "requestedQuantity": 2,
+      "accepted": false,
+      "stock": 1,
+      "state": "COMPLETED"
+    },
+    {
+      "case": "last-item",
+      "processInstanceKey": "2251799872105709",
+      "requestedQuantity": 1,
+      "accepted": true,
+      "stock": 0,
+      "state": "COMPLETED"
+    }
+  ],
+  "simulation": true,
+  "notificationReceipts": [
+    {
+      "productId": "ORDER-VERIFY-e8bf517acc76",
+      "quantity": 1,
+      "type": "low-stock"
+    },
+    {
+      "productId": "ORDER-VERIFY-e8bf517acc76",
+      "quantity": 0,
+      "type": "out-of-stock"
+    }
+  ],
+  "paymentReceipts": [
+    {
+      "orderId": "ORDER-7c6868e1a3314b20908c5e377661eff1",
+      "status": "captured"
+    },
+    {
+      "orderId": "ORDER-7bc8f039d29c4baea94b88e906b285d5",
+      "status": "declined"
+    },
+    {
+      "orderId": "ORDER-87591853c4e14eeaa8ec75db53b8ea51",
+      "status": "captured"
+    }
+  ]
+}
