@@ -50,7 +50,7 @@ public class CertificationServiceApp {
           .withClusterId(clusterId)
           .withClientId(System.getenv("ZEEBE_CLIENT_ID"))
           .withClientSecret(System.getenv("ZEEBE_CLIENT_SECRET"))
-          .withRegion(env("CAMUNDA_CLUSTER_REGION", "bru-2"))
+          .withRegion(env("CAMUNDA_CLUSTER_REGION", "lhr-1"))
           .build();
     }
     String address = env("ZEEBE_ADDRESS", "localhost:26500");
