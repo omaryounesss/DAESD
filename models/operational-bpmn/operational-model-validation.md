@@ -1,5 +1,5 @@
 
-# Operational BPMN Validation — Scenario-Based Walkthroughs.
+# Operational BPMN Validation — Scenario-Based Walkthroughs
 
 | Field | Details |
 |---|---|
@@ -8,236 +8,266 @@
 | Use Case | UC1 — Producer Product Listing and Inventory Management |
 | Contributor | Zaineldin Sharaf (Member 3) |
 | Sprint | 3 |
-| Testing Level | Non-executable operational BPMN models |
+| Validation Method | Static model inspection and scenario-based walkthroughs |
+| Review Date | 7 December 2026 |
 
 ## 1. Purpose
 
-This document defines test scenarios for evaluating the expected behaviour of the non-executable operational BPMN models developed for Functionality 1 and Functionality 2.
+This document records the design-level validation of the operational BPMN models developed for Functionality 1 and Functionality 2.
 
-The scenarios cover successful process paths, alternative decisions, invalid inputs, external service failures, administrative intervention and automated inventory updates.
+The purpose is to establish whether the operational models represent the intended business behaviour, including successful workflows, alternative decisions, exception handling, external service interactions and reusable processes.
 
-The purpose is to establish whether the operational workflows adequately represent the business requirements and provide a reference for evaluating the corresponding executable Camunda processes.
+The validation focuses on the original operational BPMN designs rather than the separate executable Camunda implementation.
 
-### Testing Scope
+## 2. Models Reviewed
 
-These scenarios specifically relate to the original non-executable operational BPMN models located within `models/operational-bpmn/`.
-
-Unlike the executable Camunda models, these diagrams focus on representing business process logic, participant responsibilities, decision paths and exception handling independently of implementation-specific configurations.
-
-The scenarios are intended for manual walkthroughs of the diagrams, following sequence flows and evaluating gateway outcomes under different conditions. They are not automated software tests and do not represent recorded execution results.
-
-Testing of the executable Camunda processes, including process variables, forms, service workers and external integrations, is a separate group activity.
-
-## 2. Testing Approach
-
-The scenarios are derived from the operational BPMN models, the agreed functionality scope and the business rules identified during the case-study analysis.
-
-Each scenario specifies:
-
-- The scenario being evaluated.
-- The initial condition or triggering event.
-- The expected operational process behaviour.
-- The expected outcome.
-
-Particular attention is given to exclusive gateway outcomes, event-based decisions, correction loops, boundary timer events and external service interactions.
-
-Successful process completion does not necessarily mean that a product is published or made available. Rejecting an invalid submission or withholding an unverified listing may also represent correct process behaviour.
-
-During a manual walkthrough, the relevant start event is identified and the sequence flows are followed according to the scenario conditions. The resulting process path can then be compared against the expected outcome to identify missing activities, incorrect decisions or incomplete exception handling.
-
-## 3. Functionality 1 — Product Listing, Validation and Publication
-
-### 3.1 Normal Process Scenarios
-
-| Scenario | Input or Condition | Expected Process Behaviour | Expected Outcome |
-|---|---|---|---|
-| Valid standard product | Complete product details without an organic claim | Validate details, bypass certification verification, save product and record traceability | Product published successfully |
-| Valid organic product | Complete product details with a valid organic certification claim | Request external verification and receive a successful certification result | Product published with verified organic status |
-| Product traceability | Validated product ready for publication | Execute the Record product traceability call activity | Product origin and traceability information recorded |
-| Publication notification | Product successfully published | Notify the producer following publication | Producer informed of successful listing |
-
-### 3.2 Validation and Certification Scenarios
-
-| Scenario | Input or Condition | Expected Process Behaviour | Expected Outcome |
-|---|---|---|---|
-| Missing mandatory information | Product name or required information missing | Validation fails and corrections are requested | Product is not published |
-| Invalid product price | Negative product price | Pricing validation fails and correction workflow begins | Invalid listing prevented |
-| Invalid stock quantity | Negative initial stock quantity | Stock validation fails | Producer must correct the submission |
-| Invalid seasonal dates | Season end precedes season start | Seasonal date validation fails | Invalid availability period rejected |
-| Successful correction | Producer supplies corrected product information | Corrected details are received and validation repeats | Listing continues if validation succeeds |
-| Rejected organic claim removed | Certification rejected and producer agrees to remove the claim | Remove organic claim and continue publication | Product published without organic status |
-| Rejected organic claim retained | Certification rejected and producer refuses to remove the claim | Follow the listing-withholding path | Product is not published |
-
-### 3.3 External Service and Administrative Scenarios
-
-| Scenario | Input or Condition | Expected Process Behaviour | Expected Outcome |
-|---|---|---|---|
-| Certification service timeout | No certification response within the configured response period | Timeout event triggers the retry decision | Verification retried if attempts remain |
-| Repeated certification failure | Certification service remains unavailable after permitted attempts | Escalate to the Marketplace Administrator | Manual certification review initiated |
-| Manual certification approval | Administrator verifies the submitted evidence | Record verified certification status and continue publication | Product published with verified organic status |
-| Manual certification rejection | Administrator cannot verify certification evidence | Follow the rejection path | Listing withheld |
-| Overdue administrative review | Manual review remains incomplete after 24 hours | Non-interrupting boundary timer triggers escalation | Review flagged as overdue without cancelling the original review |
-
-### 3.4 Expected Business Rule Coverage
-
-The Functionality 1 scenarios evaluate the following business rules:
-
-- **BR-01:** Product information must be validated before publication.
-- **BR-02:** Organic certification claims must be verified.
-- **BR-03:** Certification failures and exceptional circumstances must be handled appropriately.
-- **BR-10:** Product traceability information must be maintained.
-
-A critical expected outcome is that no product should be published as organic without successful certification verification or approved manual evidence.
-
-## 4. Functionality 2 — Inventory and Seasonal Availability Management
-
-### 4.1 Stock and Availability Scenarios
-
-| Scenario | Input or Condition | Expected Process Behaviour | Expected Outcome |
-|---|---|---|---|
-| Valid stock update | Positive stock quantity within the current season | Validate and save the update, then evaluate availability | Product available |
-| Zero stock | Stock quantity updated to zero | Make product unavailable and request an out-of-stock notification | Product unavailable |
-| Restocking within season | Previously unavailable product receives positive stock during its season | Evaluate stock and seasonal availability | Product becomes available |
-| Restocking outside season | Positive stock quantity outside the permitted season | Follow the unavailable-outside-season path | Product remains unavailable |
-| Low stock | Positive stock quantity below the configured low-stock threshold | Request a low-stock notification through the Notification Service | Low-stock alert requested |
-| Sufficient stock | Stock quantity at or above the low-stock threshold | Bypass the low-stock notification task | No low-stock alert requested |
-| Zero-stock notification distinction | Stock quantity equals zero | Follow the out-of-stock path without treating zero as positive low stock | Out-of-stock notification requested |
-
-### 4.2 Validation and Administrative Scenarios
-
-| Scenario | Input or Condition | Expected Process Behaviour | Expected Outcome |
-|---|---|---|---|
-| Invalid stock quantity | Negative stock quantity submitted | Validation fails and corrections are requested | Invalid quantity is not saved |
-| Invalid seasonal dates | Season end precedes season start | Seasonal date validation fails | Invalid dates are not saved |
-| Corrected stock update | Producer submits valid replacement information | Return to the validation subprocess | Corrected update processed |
-| Correction limit exceeded | Repeated invalid stock submissions reach the permitted limit | Escalate to the Marketplace Administrator | Administrative review initiated |
-| Additional correction authorised | Administrator permits another correction | Return to the correction request workflow | Producer receives another opportunity to correct the update |
-| Administrative rejection | Administrator rejects the invalid update | Follow the Stock update rejected end event | Existing valid inventory information remains unaffected |
-| Administrative review timeout | Review remains incomplete after 48 hours | Interrupting boundary timer terminates the review | Stock update review ends as timed out |
-
-### 4.3 Automatic Seasonal Availability Scenarios
-
-| Scenario | Input or Condition | Expected Process Behaviour | Expected Outcome |
-|---|---|---|---|
-| Season starts with stock | Seasonal start reached and stock quantity is positive | Call Check product stock status and evaluate the returned quantity | Product made available |
-| Season starts without stock | Seasonal start reached and stock quantity is zero | Call reusable stock-checking process and follow the unavailable path | Product remains unavailable |
-| Season ends with stock | Seasonal availability period ends while stock remains | Execute Make product unavailable at season end | Product unavailable despite remaining stock |
-| Season ends without stock | Seasonal availability period ends while stock is zero | Execute season-end availability workflow | Product remains unavailable |
-
-These scenarios evaluate the intended seasonal business behaviour independently of whether the executable implementation uses native timer events or a separate scheduling mechanism.
-
-Within the non-executable operational model, the timer start events represent the business conditions that initiate each seasonal workflow. The technical scheduling and delivery of these events are outside the scope of this evaluation.
-
-### 4.4 Ordering Integration Scenarios
-
-| Scenario | Input or Condition | Expected Process Behaviour | Expected Outcome |
-|---|---|---|---|
-| Successful order with remaining stock | Valid stock-reduction request where stock remains positive and the product is in season | Reduce stock, evaluate availability and save updated information | Stock reduced and product remains available |
-| Successful order exhausts stock | Purchased quantity equals the available stock quantity | Reduce stock to zero, make product unavailable and request an out-of-stock notification | Product unavailable |
-| Successful order creates low stock | Remaining quantity falls below the low-stock threshold but remains positive | Reduce stock and request a low-stock notification | Updated stock saved and alert requested |
-| Stock reduction outside season | Valid stock-reduction request received when the product is outside its season | Reduce stock and retain unavailable status | Updated stock saved without restoring availability |
-
-These scenarios begin at the inventory integration point represented by the Order paid – reduce stock message start event.
-
-Customer checkout, payment authorisation and order processing are outside the scope of the operational inventory model.
-
-### 4.5 Expected Business Rule Coverage
-
-The Functionality 2 scenarios evaluate the following business rules:
-
-- **BR-04:** Products with zero stock must be unavailable for purchase.
-- **BR-05:** Restocked products may become available when they are within their permitted season.
-
-Additional scenarios evaluate the agreed correction workflow, automated seasonal changes, notification requests and ordering integration.
-
-## 5. Boundary Event Evaluation
-
-The two operational models deliberately use different boundary timer behaviours.
-
-| Functionality | Boundary Event | Type | Expected Behaviour |
-|---|---|---|---|
-| F1 | Manual review deadline exceeded | Non-interrupting | Initiates escalation while allowing certification review to continue |
-| F2 | Review deadline exceeded | Interrupting | Cancels the unresolved administrative review and follows the timeout path |
-
-The distinction reflects different operational requirements. Certification evidence may still require investigation after its review deadline, whereas an unresolved invalid stock update can be terminated without applying the proposed changes.
-
-These scenarios should verify not only that the timer path is represented correctly, but also whether the original activity continues or is cancelled as intended.
-
-## 6. Additional Boundary Value Considerations
-
-Several inventory and seasonal conditions require particular attention when evaluating the operational decision logic.
-
-| Condition | Expected Behaviour |
+| BPMN File | Purpose |
 |---|---|
-| Stock quantity below zero | Reject the update |
-| Stock quantity equal to zero | Product unavailable |
-| Stock quantity greater than zero but below the low-stock threshold | Low-stock notification requested |
-| Stock quantity equal to the low-stock threshold | No low-stock notification under a strictly below-threshold rule |
-| Current date before season start | Product unavailable |
-| Current date on season start | Product may become available if stock exists |
-| Current date on the final permitted seasonal date | Product remains eligible for availability if stock exists |
-| Current date after season end | Product unavailable |
+| `product-listing.bpmn` | Product listing, validation and publication |
+| `record_product_traceability.bpmn` | Reusable product traceability process |
+| `inventory-seasonal-availability.bpmn` | Inventory and seasonal availability management |
+| `check-product-stock-status.bpmn` | Reusable stock status checking process |
 
-The seasonal boundary expectations follow the inclusive-date interpretation documented for the executable integration.
+All four BPMN definitions were inspected as part of the design-level review.
 
-Although the non-executable BPMN models represent these decisions through gateways and timer events, the precise evaluation of numerical values and dates depends on the corresponding executable implementation.
+## 3. Validation Methodology
 
-## 7. Evaluation Criteria
+Scenario-based walkthroughs were conducted through static inspection of the BPMN definitions.
 
-The operational models should be evaluated against the following criteria:
+For each scenario, the relevant starting event, activities, sequence flows, gateway decisions and resulting process paths were examined against the intended operational behaviour.
 
-- Invalid product or inventory information cannot proceed through a successful validation path.
-- Organic claims cannot be published without verification.
-- Certification service unavailability has an alternative resolution path.
-- Administrative reviews have explicitly defined deadline behaviour.
-- Zero-stock products are unavailable for purchase.
-- Positive stock alone does not override seasonal restrictions.
-- Seasonal availability can change without further producer intervention.
-- Low-stock and out-of-stock notification requests follow their respective conditions.
-- Successful order integration updates inventory without modelling the complete ordering process.
-- Reusable processes return control to their calling workflows after completing their responsibilities.
+The review considered:
 
-The evaluation should also consider whether participant responsibilities are clearly defined, alternative paths lead to appropriate outcomes and process activities remain consistent with the agreed functionality scope.
+- Connectivity between activities and events.
+- Representation of alternative gateway outcomes.
+- Correction and retry loops.
+- Administrative intervention and exception handling.
+- External participant communication.
+- Timer-triggered behaviour.
+- Reusable process references.
+- Data store associations.
+- Consistency with the intended business requirements.
 
-## 8. Testing Limitations
+A result of **Confirmed** indicates that the expected operational behaviour is represented by the inspected BPMN elements and their connections.
 
-The non-executable operational BPMN models represent the intended business process behaviour rather than a functioning software system.
+It does not indicate that service tasks, database operations, gateway expressions or external integrations have been successfully executed.
 
-Manual walkthroughs can help identify logical inconsistencies, missing decision paths, incomplete exception handling and potential modelling errors. However, they cannot independently demonstrate that the corresponding software executes successfully.
+The review was supported by AI-assisted inspection of the BPMN XML definitions.
 
-The executable implementation must additionally address technical concerns such as:
+## 4. Functionality 1 — Product Listing, Validation and Publication
 
-- Message correlation and process instance identification.
-- Duplicate order events and repeated stock-reduction requests.
-- Concurrent producer updates and customer purchases.
-- Persistence failures and transaction consistency.
-- Notification delivery failures.
-- Scheduler reliability and stale seasonal events.
-- Authentication and authorisation.
+### 4.1 Product Submission and Validation
 
-These concerns should be evaluated through executable integration testing and Task 2 development rather than treated as verified properties of the operational diagrams.
+| Scenario | Observed Model Behaviour | Result |
+|---|---|---|
+| Valid non-organic product submitted | Product details are validated before the organic claim gateway directs the listing towards publication | Confirmed |
+| Invalid product information submitted | The negative branch of `Product details valid?` leads to `Request product corrections` | Confirmed |
+| Corrected product information received | `Corrected product details received` reconnects to the validation subprocess | Confirmed |
 
-The scenarios in this document can therefore serve as a reference when comparing the operational design with the executable implementation, while maintaining a clear distinction between intended behaviour and observed results.
+The expanded validation subprocess contains separate activities for mandatory fields, price and stock quantity, seasonal availability, origin and harvest information, allergen and date information, and organic certification details.
 
-## 9. Summary
+The subprocess documentation establishes that the overall validation result depends on the successful completion of the required checks.
 
-This document defines 38 operational test scenarios across the two functionalities:
+### 4.2 Organic Certification Verification
 
-| Functionality | Number of Scenarios |
+| Scenario | Observed Model Behaviour | Result |
+|---|---|---|
+| Product contains an organic claim | The positive branch of `Organic claim made?` leads to certification verification | Confirmed |
+| Organic certification successfully verified | `Record verified organic status` leads towards publication | Confirmed |
+| Organic certification rejected | The listing is flagged and the producer is notified of the rejected claim | Confirmed |
+| Producer removes the rejected organic claim | `Remove organic claim from listing` reconnects to the publication workflow | Confirmed |
+| Producer retains the rejected organic claim | `Withhold listing` leads to producer notification and the withheld listing outcome | Confirmed |
+
+These paths represent the requirement that products should not be published with unverified organic claims.
+
+The producer retains the opportunity to proceed with publication by removing a rejected organic claim.
+
+### 4.3 External Service Timeout and Administrative Review
+
+| Scenario | Observed Model Behaviour | Result |
+|---|---|---|
+| Certification service response timeout | `Certification response timeout` leads to `Record certification timeout` and the retry gateway | Confirmed |
+| Further verification attempts permitted | The positive branch of `Retry attempts remaining?` returns to certification verification | Confirmed |
+| Maximum certification requests reached | The negative retry branch leads to manual certification review | Confirmed |
+| Administrator approves certification | `Record manually verified certification` reconnects to publication | Confirmed |
+| Administrator rejects certification | The negative branch of `Organic evidence verified?` leads to withholding the listing | Confirmed |
+| Administrative review exceeds its deadline | The non-interrupting boundary timer leads to `Flag manual review as overdue` and `Escalation recorded` | Confirmed |
+
+The certification retry gateway contains documented conditions based on a maximum of three requests, including the initial request and two retries.
+
+The manual review subprocess contains a non-interrupting boundary timer with a specified duration of 24 hours.
+
+This represents escalation of an overdue review while allowing the original administrative review to continue.
+
+### 4.4 Publication and Traceability
+
+| Scenario | Observed Model Behaviour | Result |
+|---|---|---|
+| Approved product proceeds to publication | `Prepare validated product for publication` leads to `Save product to catalogue` | Confirmed |
+| Product traceability is recorded | `Record product traceability` appears between catalogue saving and publication | Confirmed |
+| Product listing successfully published | `Publish product listing` leads to producer notification and the successful publication end event | Confirmed |
+
+The publication sequence establishes the intended relationship between validated product information, catalogue registration, traceability recording and publication.
+
+## 5. Functionality 2 — Inventory and Seasonal Availability Management
+
+### 5.1 Stock Update Validation
+
+| Scenario | Observed Model Behaviour | Result |
+|---|---|---|
+| Valid stock or seasonal update submitted | The positive branch of `Update valid?` leads to `Save updated stock and season dates` | Confirmed |
+| Invalid update submitted | The negative validation branch leads to the correction attempt gateway | Confirmed |
+| Correction attempts remain available | The process requests corrected stock information from the producer | Confirmed |
+| Corrected update received | `Corrected stock update received` reconnects to the validation subprocess | Confirmed |
+| Correction attempt limit reached | `Correction attempts exceeded?` leads to `Review invalid stock update` | Confirmed |
+| Administrator permits another correction | The positive branch of `Allow another correction?` reconnects to the correction workflow | Confirmed |
+| Administrator rejects the update | The negative branch leads to `Stock update rejected` | Confirmed |
+| Administrative review exceeds its deadline | The interrupting boundary timer leads to `Stock update review timed out` | Confirmed |
+
+The validation subprocess separates stock quantity validation from seasonal availability date validation.
+
+The correction gateway documentation specifies administrative escalation following three invalid submissions.
+
+The administrative review boundary event documents a 48-hour deadline and represents an interrupting timeout.
+
+### 5.2 Stock and Availability Management
+
+| Scenario | Observed Model Behaviour | Result |
+|---|---|---|
+| Stock quantity reaches zero | `Stock at zero?` leads to `Make unavailable at zero stock` | Confirmed |
+| Product becomes out of stock | `Send out-of-stock notification` follows the unavailability activity | Confirmed |
+| Positive stock within season | The positive branch of `Within season?` leads to `Make product available` | Confirmed |
+| Positive stock outside season | The negative seasonal branch leads to `Make unavailable outside season` | Confirmed |
+| Remaining stock falls below the low-stock threshold | The positive branch of `Low stock?` leads to `Send low-stock notification` | Confirmed |
+| Remaining stock does not require a low-stock notification | The negative branch bypasses the notification activity | Confirmed |
+
+The operational model distinguishes between stock availability and seasonal eligibility.
+
+The low-stock gateway documentation specifies that the remaining quantity must be greater than zero and below the configured threshold.
+
+Zero stock is therefore treated separately from low stock in the documented stock-update behaviour.
+
+### 5.3 Automatic Seasonal Availability
+
+| Scenario | Observed Model Behaviour | Result |
+|---|---|---|
+| Product season begins with available stock | `Season start reached` invokes the stock-checking process before enabling availability | Confirmed |
+| Product season begins without available stock | The negative branch of `Stock available?` leads to `Keep product unavailable` | Confirmed |
+| Product season ends | `Season end reached` leads to `Make product unavailable at season end` | Confirmed |
+
+The season-start workflow establishes that seasonal eligibility alone is insufficient to make a product available.
+
+The current stock quantity must also be considered.
+
+The season-end workflow represents product unavailability regardless of the remaining stock quantity.
+
+### 5.4 Stock Reduction Following Successful Orders
+
+| Scenario | Observed Model Behaviour | Result |
+|---|---|---|
+| Successful order triggers stock reduction | `Order paid – reduce stock` leads to `Reduce stock by purchased quantity` | Confirmed |
+| Order reduces stock to zero | The zero-stock branch leads to `Make product unavailable after sale` | Confirmed |
+| Product becomes out of stock following an order | `Send out-of-stock notification after sale` follows the unavailability activity | Confirmed |
+| Positive stock remains within season | The seasonal gateway leads to `Keep product available after sale` | Confirmed |
+| Positive stock remains outside season | The seasonal gateway leads to `Keep product unavailable outside season` | Confirmed |
+| Remaining stock requires a low-stock notification | The positive low-stock branch leads to `Send low-stock notification after sale` | Confirmed |
+| Remaining stock does not require a low-stock notification | The negative branch bypasses the notification activity | Confirmed |
+| Stock reduction workflow completes | The final merged path leads to `Save updated stock and availability` and the completion event | Confirmed |
+
+The stock reduction workflow represents the inventory management response to a successful order.
+
+The message start event documentation explicitly establishes that the ordering and payment processes themselves remain outside the operational scope of this model.
+
+## 6. Reusable Process Validation
+
+### 6.1 Product Traceability Process
+
+The product listing workflow contains the call activity `Record product traceability`, which references the separate traceability process.
+
+| Validation Check | Observed Model Behaviour | Result |
+|---|---|---|
+| Reusable process reference | The call activity identifies `record_product_traceability` | Confirmed |
+| Traceability recording activity | The reusable process contains `Save traceability record` | Confirmed |
+| Traceability data association | The recording activity has an output association with `Traceability Records` | Confirmed |
+| Process completion | The recording activity leads to `Traceability record saved` | Confirmed |
+
+This structure separates traceability recording from the main publication workflow while maintaining the intended relationship between both processes.
+
+### 6.2 Stock Status Checking Process
+
+The season-start workflow contains the call activity `Check product stock status`, which references the separate stock-checking process.
+
+| Validation Check | Observed Model Behaviour | Result |
+|---|---|---|
+| Reusable process reference | The call activity identifies `check_product_stock_status` | Confirmed |
+| Stock retrieval activity | The reusable process contains `Retrieve current stock quantity` | Confirmed |
+| Product Catalogue dependency | The retrieval activity has an input association with `Product Catalogue` | Confirmed |
+| Process completion | The retrieval activity leads to `Stock quantity retrieved` | Confirmed |
+
+This structure separates stock retrieval from the seasonal availability decision and supports reuse of the stock-checking activity.
+
+The process references are confirmed at the design level; runtime resolution and variable mappings require separate executable verification.
+
+## 7. Business Rule Coverage
+
+| Business Rule | Operational Model Evidence |
+|---|---|
+| BR-01 — Valid product listings | Product validation subprocess and publication workflow |
+| BR-02 — Organic certification verification | Certification request, verification gateway and rejected claim handling |
+| BR-03 — Certification service exception handling | Response timeout, retry gateway and administrative review |
+| BR-04 — Zero-stock products become unavailable | Zero-stock gateways and unavailability activities |
+| BR-05 — Restocked products become available within season | Seasonal availability gateways and season-start stock checking |
+| BR-10 — Product traceability | Reusable traceability recording process and associated data store |
+
+The reviewed operational paths provide design-level evidence of the representation of these business rules.
+
+Further requirements mapping is maintained within the group's traceability documentation.
+
+## 8. Validation Summary
+
+| Review Area | Checks Confirmed |
 |---|---:|
-| F1 — Product Listing, Validation and Publication | 16 |
-| F2 — Inventory and Seasonal Availability Management | 22 |
-| **Total** | **38** |
+| Functionality 1 | 17 |
+| Functionality 2 | 25 |
+| Reusable processes | 8 |
+| Total | 50 |
 
-The scenarios provide structured coverage of normal workflows, alternative paths, validation failures, external service exceptions, administrative intervention, seasonal automation and inventory integration.
+All 50 selected design-level checks were confirmed through inspection of the operational BPMN definitions.
 
-Their purpose is to support the evaluation of the non-executable operational BPMN models, requirements traceability and subsequent executable testing without modifying the agreed process designs.
+The reviewed scenarios demonstrate the representation of successful workflows, alternative outcomes, correction loops, administrative escalation, seasonal automation, notification requests and reusable processes.
 
-## 10. Related Documentation
+No missing operational paths were identified within the selected checks.
+
+This result applies specifically to the scenarios reviewed and does not constitute exhaustive verification of every possible process state.
+
+## 9. Validation Boundaries
+
+The operational models primarily communicate intended business process behaviour.
+
+Consequently, this review establishes the presence and connectivity of relevant BPMN elements rather than successful execution of the underlying software.
+
+For example, the F2 administrative deadline is documented as 48 hours, while executable timer configuration belongs to the implementation layer. Similarly, labelled gateway branches represent intended decisions without independently demonstrating that the corresponding runtime conditions are correctly evaluated.
+
+Actual database persistence, service responses, message correlation, timer execution, transaction management and notification delivery require separate executable validation.
+
+These implementation-level checks are outside the scope of this document and are addressed through the group's executable Camunda development and testing activities.
+
+## 10. Conclusion
+
+The scenario-based review confirms that the selected operational behaviours are represented within the product listing and inventory management BPMN models.
+
+Both functionalities incorporate successful process paths, alternative decisions, exception handling and interactions with external participants.
+
+The reusable traceability and stock-checking processes are also represented and referenced within their respective operational workflows.
+
+The validation provides a documented basis for comparing the intended operational behaviour with the separate executable implementation and supports continued requirements traceability during subsequent marketplace development.
+
+## 11. Related Documentation
 
 - [Operational BPMN README](README.md)
 - [Functionality 1 Models](functionality-1/)
 - [Functionality 2 Models](functionality-2/)
+- [Design Evaluation and Future Development](design-evaluation-and-future-development.md)
 - [Case Study Analysis](../../docs/case-study-analysis.md)
 - [Selected Functionalities](../../docs/selected-functionalities.md)
 - [Traceability](../../docs/traceability.md)
