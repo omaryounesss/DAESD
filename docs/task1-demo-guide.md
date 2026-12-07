@@ -17,11 +17,11 @@ Use synthetic data and a unique product name, for example `TASK1-DEMO-<date-time
 | Step | Action | What to show |
 | --- | --- | --- |
 | F1 publication | Start the connected `product-listing-publication`, submit a valid non-organic product | Publication completes; productId/listingId and cataloguePersisted=true; matching SQLite product and traceability |
-| F2 producer update | Start `Process_0g8kz9d` from its none start; select the product in the form | Product is offered from the shared catalogue; validated quantity and inclusive season dates persist |
+| F2 producer update | Start `inventory-seasonal-availability` from its none start; select the product in the form | Product is offered from the shared catalogue; validated quantity and inclusive season dates persist |
 | Correction | Submit an invalid date order; then fix it in the correction form | All validation errors visible; original updateId retained; counter is not a producer-editable field; revalidation succeeds |
 | Low and zero stock | Set a positive quantity below its lowStockThreshold, then zero in separate form updates | Correct availability branches and separate simulated notification receipts; zero remains unavailable |
 | Seasonal behaviour | Open the recorded per-product seasonal instances and schedule evidence | Messages, version check, cancelled superseded dates, inclusive end boundary and no past-date fixed timer |
-| Order integration | Use the existing paid-order message contract with synthetic IDs | Successful deduction once; repeat the business order with a distinct message ID and show no second deduction |
+| Order integration | Start Place customer order with synthetic stock, approve the simulated payment and follow the paid-order message into F2 | Successful deduction once; repeat the business order with a distinct message ID and show no second deduction |
 
 For each new run record process version, instance key, update/order ID, before/after quantity, end state and receipt ID. Keep the stock in a sensible state after demonstration; do not erase audit history.
 

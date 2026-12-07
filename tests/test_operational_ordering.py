@@ -21,23 +21,28 @@ class PaymentFlowTests(unittest.TestCase):
    v={'orderId':'A','productId':'P1','purchasedQuantity':3,'customerName':'Test','customerEmail':'test@example.com','demoPaymentOutcome':'approve'}
    self.assertTrue(c.handle('validate','validate-order',v)['orderValid'])
    receipt=p.apply({**v,'action':'authorize'});c.handle('other','reduce-stock',{'productId':'P1','orderId':'other','purchasedQuantity':2})
-   result=c.handle('commit','commit-order',{**v,**receipt});self.assertFalse(result['orderAccepted'])
+   result=c.handle('commit','reserve-order',{**v,**receipt});self.assertFalse(result['orderAccepted'])
    self.assertEqual('voided',p.apply({**v,'action':'void'})['paymentStatus']);self.assertEqual(2,c.get('P1')['quantity']);p.db.close();c.db.close()
- def test_direct_operational_route_does_not_launch_second_inventory_instance(self):
-  c=w.Catalogue(':memory:');c.seed({'productId':'P1','quantity':4,'availableFrom':'2026-01-01','availableUntil':'2099-12-31'})
+ def test_captured_order_is_deducted_only_by_inventory(self):
+  c=w.Catalogue(':memory:')
+  self.addCleanup(c.db.close)
+  c.seed({'productId':'P1','quantity':4,'availableFrom':'2026-01-01','availableUntil':'2099-12-31','lowStockThreshold':2})
   v={'orderId':'A','productId':'P1','purchasedQuantity':3,'customerName':'Test','customerEmail':'test@example.com','paymentAuthorized':True}
-  self.assertTrue(c.handle('commit','commit-order',v)['orderAccepted']);self.assertEqual(0,c.db.execute('SELECT count(*) FROM outbox').fetchone()[0]);c.handle('notify','notify-low',v)
+  self.assertTrue(c.handle('reserve','reserve-order',v)['orderAccepted'])
+  self.assertFalse(c.handle('competitor','reserve-order',{**v,'orderId':'B','purchasedQuantity':2})['orderAccepted'])
+  with self.assertRaises(ValueError):
+   c.handle('premature','queue-paid-order',{**v,'paymentStatus':'authorized'})
+  with self.assertRaises(ValueError):
+   c.handle('overwrite','save-update',{**v,'quantity':1,'availableFrom':'2026-01-01','availableUntil':'2099-12-31'})
+  for key in ('handoff','handoff-retry'):
+   c.handle(key,'queue-paid-order',{**v,'paymentStatus':'captured'})
+  messages=[]
+  c.dispatch_outbox(lambda m: messages.append(m) or {'messageKey':'123'},lambda _:None)
+  self.assertEqual(['f2-order-paid'],[message['name'] for message in messages])
+  self.assertEqual(4,c.get('P1')['quantity'])
+  for key in ('first','replay'):
+   c.handle(key,'reduce-stock',messages[0]['variables'])
+  self.assertEqual(1,c.get('P1')['quantity'])
+  self.assertEqual(0,c.reserved('P1'))
+  c.handle('notify','notify-low',v)
   self.assertEqual(1,c.db.execute('SELECT count(*) FROM notifications').fetchone()[0])
- def test_operational_purchase_tasks_preserved_and_forms_bound(self):
-  ns={'b':'http://www.omg.org/spec/BPMN/20100524/MODEL','z':'http://camunda.org/schema/zeebe/1.0'}
-  root=E.parse(ROOT/'camunda/f2/processes/place-order.bpmn')
-  for ident in ('Gateway_03r47f5','Gateway_0lj5e6t','Activity_0a0msio','Activity_1knv4gv','Activity_0kb95hx'):self.assertIsNotNone(root.find('.//*[@id="'+ident+'"]'))
-  self.assertEqual(4,len(root.findall('.//b:participant',ns)))
-  original=E.parse(ROOT/'camunda/f2/processes/inventory-seasonal-availability.bpmn')
-  original_ids={e.get('id') for e in original.findall('.//b:process/*',ns) if e.get('id')}
-  new_ids={e.get('id') for e in root.findall('.//b:process/*',ns) if e.get('id')}
-  removed=original_ids-new_ids
-  self.assertTrue(all(i.startswith('Flow_') for i in removed),removed)
-  all_ids=[e.get('id') for e in root.iter() if e.get('id')]
-  self.assertEqual(len(all_ids),len(set(all_ids)))
-  for f in root.findall('.//z:formDefinition',ns):self.assertTrue((ROOT/'camunda/f2/forms'/(f.get('formId')+'.form')).exists())

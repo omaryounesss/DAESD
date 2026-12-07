@@ -21,7 +21,9 @@ class OrderingDeploymentTests(unittest.TestCase):
         roots = [ET.parse(p) for p in files if p.suffix == '.bpmn']
         processes = [p.get('id') for r in roots for p in r.findall('.//b:process', NS)]
         self.assertEqual(len(processes), len(set(processes)))
-        self.assertIn('f2_customer_ordering', processes)
+        self.assertIn('customer-ordering', processes)
+        self.assertIn('inventory-seasonal-availability', processes)
+        self.assertFalse((ROOT/'camunda/f2/processes/place-order.bpmn').exists())
         for root in roots:
             for form in root.findall('.//z:formDefinition', NS):
                 self.assertIn(form.get('formId'), forms)
@@ -32,7 +34,3 @@ class OrderingDeploymentTests(unittest.TestCase):
             self.assertIn(p.read_bytes(), body)
         self.assertTrue(body.endswith(('--' + boundary + '--\r\n').encode()))
 
-    def test_ordering_alias_matches_canonical_horizontal_diagram(self):
-        folder = ROOT / 'camunda/f2/processes'
-        self.assertEqual((folder / 'place-order-horizontal.bpmn').read_bytes(),
-                         (folder / 'place-order.bpmn').read_bytes())

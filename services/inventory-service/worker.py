@@ -46,7 +46,7 @@ def authorization_header():
         return 'Basic '+base64.b64encode(raw.encode()).decode()
     return None
 
-KINDS = ('validate-order','authorize-payment','settle-payment','commit-order','prepare-order','commit-demo-order','prepare-update','validate-quantity','validate-season','save-update','reduce-stock',
+KINDS = ('reserve-order','queue-paid-order','validate-order','authorize-payment','settle-payment','commit-order','prepare-order','commit-demo-order','prepare-update','validate-quantity','validate-season','save-update','reduce-stock',
          'available','unavailable','notify-low','notify-zero','request-correction',
          'save-final','retrieve-stock')
 
@@ -59,6 +59,7 @@ class Catalogue:
         self.db.executescript('''
         CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY, body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, result TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY, product_id TEXT NOT NULL, purchased INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, product_id TEXT NOT NULL, purchased INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY, body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, body TEXT NOT NULL, sent INTEGER DEFAULT 0);
@@ -149,7 +150,7 @@ class Catalogue:
                         'messageId':ident,'timeToLive':86400000,'variables':{k:v for k,v in event.items() if k!='channel'}})
                     if not response.get('messageKey'):raise ValueError('Message publication was not acknowledged')
                 elif event['channel']=='purchase':
-                    response=publish({'name':'f2-order-paid','correlationKey':event['productId'],
+                    response=publish({'name':'f2-order-paid','correlationKey':event['variables']['orderId'],
                         'messageId':ident,'timeToLive':86400000,'variables':event['variables']})
                     if not response.get('messageKey'):raise ValueError('Purchase publication was not acknowledged')
                 elif event['channel']=='notification':
@@ -194,6 +195,8 @@ class Catalogue:
         p['available']=p['quantity']>0 and p['withinSeason']
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
+            if p['quantity'] < self.reserved(p['productId']):
+                raise ValueError('Quantity must cover reserved purchases')
             previous=self.db.execute('SELECT body FROM products WHERE id=?',(p['productId'],)).fetchone()
             p['seasonVersion']=json.loads(previous[0]).get('seasonVersion',0)+1 if previous else 1
             self.save(p);self._schedule(p)
@@ -213,13 +216,38 @@ class Catalogue:
             self.db.execute('INSERT INTO jobs VALUES (?,?)',(str(key),json.dumps(out)))
         return out
 
+    def reserved(self, product_id):
+        return self.db.execute('SELECT COALESCE(SUM(purchased),0) FROM reservations WHERE product_id=?',
+                               (product_id,)).fetchone()[0]
+
     def _handle(self,key,kind,v,now):
+        if kind in ('reserve-order', 'queue-paid-order'):
+            order, pid, quantity = v['orderId'], v['productId'], v['purchasedQuantity']
+            if not isinstance(order, str) or not order.strip() or not integer(quantity) or quantity == 0:
+                raise ValueError('Invalid purchase reference or quantity')
+            held = self.db.execute('SELECT product_id,purchased FROM reservations WHERE id=?', (order,)).fetchone()
+            fulfilled = self.db.execute('SELECT product_id,purchased FROM orders WHERE id=?', (order,)).fetchone()
+            if any(row and row != (pid, quantity) for row in (held, fulfilled)):
+                raise ValueError('Order ID reused with different purchase details')
+            if kind == 'reserve-order':
+                if not v.get('paymentAuthorized') or fulfilled:
+                    return {'orderAccepted': False, 'orderResult': 'Authorization or order reference unavailable.'}
+                if not held:
+                    if not self._handle(key, 'validate-order', v, now)['orderValid']:
+                        return {'orderAccepted': False, 'orderResult': 'Stock or availability changed before payment.'}
+                    self.db.execute('INSERT INTO reservations VALUES (?,?,?)', (order, pid, quantity))
+                return {'orderAccepted': True}
+            if v.get('paymentStatus') != 'captured' or not (held or fulfilled):
+                raise ValueError('Paid order requires capture and a matching reservation')
+            self.enqueue('purchase:'+order, {'channel':'purchase', 'productId':pid,
+                         'variables':{'orderId':order, 'productId':pid, 'purchasedQuantity':quantity}})
+            return {'orderResult':'Payment captured. Inventory processing queued.'}
         if kind in ('authorize-payment','settle-payment'):
             return {k:v[k] for k in ('paymentAuthorized','paymentStatus')}
         if kind=='validate-order':
             try:
                 p=self.get(v.get('productId'));n=v.get('purchasedQuantity')
-                valid=integer(n) and n>0 and n<=p['quantity'] and date.fromisoformat(p['availableFrom'])<=now<=date.fromisoformat(p['availableUntil'])
+                valid=integer(n) and n>0 and n<=p['quantity']-self.reserved(p['productId']) and date.fromisoformat(p['availableFrom'])<=now<=date.fromisoformat(p['availableUntil'])
             except (ValueError,TypeError):valid=False
             valid=valid and bool(str(v.get('customerName','')).strip()) and '@' in str(v.get('customerEmail',''))
             return {'orderValid':valid,'orderAccepted':False,'orderResult':'Order rejected: check quantity, availability and customer details.','paymentStatus':'Not authorized'}
@@ -227,6 +255,8 @@ class Catalogue:
             return self._handle(key,'commit-demo-order',{**v,'demoPaymentApproved':v.get('paymentAuthorized') is True,'directOrdering':True},now)
         if kind=='prepare-order':
             products=[json.loads(row[0]) for row in self.db.execute('SELECT body FROM products ORDER BY id')]
+            for product in products:
+                product['quantity'] -= self.reserved(product['productId'])
             return {'orderId':'ORDER-'+uuid.uuid4().hex,
                 'productOptions':[{'label':f"{p.get('name',p['productId'])} ({p['quantity']} available)",'value':p['productId']}
                     for p in products if p['quantity']>0 and date.fromisoformat(p['availableFrom'])<=now<=date.fromisoformat(p['availableUntil'])]}
@@ -247,7 +277,7 @@ class Catalogue:
             if not prior:
                 if not date.fromisoformat(p['availableFrom'])<=now<=date.fromisoformat(p['availableUntil']):
                     return reject('Product is outside its availability season.')
-                if n>p['quantity']:return reject(f"Insufficient stock: {p['quantity']} available.")
+                if n>p['quantity']-self.reserved(pid):return reject(f"Insufficient stock: {p['quantity']} available.")
             result=self._handle(key,'reduce-stock',v,now)
             if not v.get('directOrdering'):self.enqueue('purchase:'+order,{'channel':'purchase','productId':pid,
                 'variables':{'productId':pid,'orderId':order,'purchasedQuantity':n}})
@@ -300,6 +330,8 @@ class Catalogue:
             errors=[]
             try:self.get(v.get('productId'))
             except ValueError:errors.append('Product does not exist in the catalogue.')
+            if integer(v.get('quantity')) and v['quantity'] < self.reserved(v.get('productId')):
+                errors.append('Quantity must cover reserved purchases.')
             if not v.get('updateId'):errors.append('updateId is required for correction correlation.')
             if not integer(v.get('quantity')):errors.append('Quantity must be a nonnegative whole number.')
             return {'validationErrors':errors,'quantityValid':not errors}
@@ -328,7 +360,7 @@ class Catalogue:
         if kind=='save-update':
             # Recheck independently; a forged process flag cannot persist invalid data.
             q=v.get('quantity');start=date.fromisoformat(v['availableFrom']);end=date.fromisoformat(v['availableUntil'])
-            if not integer(q) or end<start:raise ValueError('Invalid update cannot be saved')
+            if not integer(q) or q<self.reserved(pid) or end<start:raise ValueError('Invalid update cannot be saved')
             changed=(p['availableFrom'],p['availableUntil'])!=(str(start),str(end))
             p.update(quantity=q,availableFrom=str(start),availableUntil=str(end),revision=p['revision']+1)
             if changed:
@@ -340,7 +372,12 @@ class Catalogue:
             prior=self.db.execute('SELECT product_id,purchased FROM orders WHERE id=?',(str(order),)).fetchone()
             if prior and prior!=(pid,n):raise ValueError('orderId reused with different purchase details')
             if not prior:
-                if n>p['quantity']:raise ValueError('Insufficient stock; no negative quantity is permitted')
+                held = self.db.execute('SELECT product_id,purchased FROM reservations WHERE id=?', (order,)).fetchone()
+                if held:
+                    if held != (pid,n) or not self.db.execute('SELECT 1 FROM outbox WHERE id=?', ('purchase:'+order,)).fetchone():
+                        raise ValueError('Reserved purchase has no matching paid handoff')
+                    self.db.execute('DELETE FROM reservations WHERE id=?',(order,))
+                if n>p['quantity']-self.reserved(pid):raise ValueError('Insufficient stock; no negative quantity is permitted')
                 p['quantity']-=n;p['revision']+=1
                 self.db.execute('INSERT INTO orders VALUES (?,?,?)',(str(order),pid,n))
         elif kind in ('notify-low','notify-zero'):

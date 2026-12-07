@@ -2,7 +2,7 @@
 
 Version 2 was deployed on 24 November 2026 with both BPMNs and all three forms. The shared worker and separate local Notification Service were started by Omar. Native Tasklist submission, correction, administrator allowance, seasonal messages and zero-stock handling were exercised; see [live evidence](f2-tasklist-live-validation-2026-11-24.md).
 
-The separate Modeler review project is [f2-tasklist-executable](https://hub.camunda.io/workspaces/92fa97e5-a7b4-4f61-8f95-8e16edc03f4c/projects/31fc8f52-d77b-47f0-8ffa-e7f9f93349bb). Its draft was updated and visually checked on 24 November. The extra Tasklist lane was removed, the mixed interaction lane is Marketplace operations, and the obsolete Producer-to-correction message connector was removed. End-date documentation now states the inclusive UTC boundary. Subsequent manual layout adjustments in Modeler do not change runtime behaviour; do not redeploy old fixed-date drafts.
+The separate Modeler review project is [f2-tasklist-executable](https://hub.camunda.io/workspaces/92fa97e5-a7b4-4f61-8f95-8e16edc03f4c/projects/31fc8f52-d77b-47f0-8ffa-e7f9f93349bb). Its draft was updated and visually checked on 24 November. The extra Tasklist lane was removed, the mixed interaction lane is Marketplace Platform, and the obsolete Producer-to-correction message connector was removed. End-date documentation now states the inclusive UTC boundary. Subsequent manual layout adjustments in Modeler do not change runtime behaviour; do not redeploy old fixed-date drafts.
 
 | Operational behaviour | Executable refinement |
 | --- | --- |

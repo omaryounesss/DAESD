@@ -69,6 +69,10 @@ class ModelTests(unittest.TestCase):
     def test_documented_tasklist_refinements_preserve_business_routes(self):
         src=E.parse(ROOT/'models/operational-bpmn/functionality-2/inventory-seasonal-availability.bpmn')
         dst=E.parse(ROOT/'camunda/f2/processes/inventory-seasonal-availability.bpmn')
+        source_process=src.find(B+'process')
+        self.assertEqual('Process_0g8kz9d',source_process.get('id'))
+        self.assertEqual('inventory-seasonal-availability',dst.find(B+'process').get('id'))
+        source_process.set('id','inventory-seasonal-availability')
         orig={e.get('id'):e for e in src.iter() if e.get('id')}
         new={e.get('id'):e for e in dst.iter() if e.get('id')}
         removed={'MessageEventDefinition_0b0n9pd','Flow_0pg15sp','Flow_0pg15sp_di'}

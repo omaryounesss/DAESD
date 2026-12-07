@@ -82,7 +82,7 @@ def main():
             ('insufficient-stock', 2, 'approve', False, 1),
             ('last-item', 1, 'approve', True, 0),
         ]:
-            instance = worker.request('/process-instances', {'processDefinitionId': 'f2_customer_ordering', 'variables': {'rehearsalId': stamp}})
+            instance = worker.request('/process-instances', {'processDefinitionId': 'customer-ordering', 'variables': {'rehearsalId': stamp}})
             key = instance['processInstanceKey']
             case = {'case': label, 'processInstanceKey': str(key), 'requestedQuantity': quantity}
             report['cases'].append(case)
@@ -94,6 +94,7 @@ def main():
                 complete(next_task, {'demoPaymentOutcome': outcome})
                 next_task = task(key, {'Result', 'Reject'})
             case['accepted'] = next_task['elementId'] == 'Result'
+            until(lambda: catalogue.get(pid)['quantity'] == stock, 'Inventory handoff timed out', args.timeout)
             case['stock'] = catalogue.get(pid)['quantity']
             if case['accepted'] != accepted or case['stock'] != stock:
                 raise AssertionError('Unexpected ordering result: ' + label)

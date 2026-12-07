@@ -2,7 +2,7 @@
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="64767e4" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
   <bpmn:collaboration id="Collaboration_1b5cruk">
     <bpmn:participant id="Participant_09s0n6r" name="Producer" />
-    <bpmn:participant id="Participant_041bi7k" name="Marketplace" processRef="Process_0g8kz9d" />
+    <bpmn:participant id="Participant_041bi7k" name="Marketplace" processRef="inventory-seasonal-availability" />
     <bpmn:participant id="Participant_1dxapzq" name="Notification Service" />
     <bpmn:participant id="Participant_1607470" name="Payment Provider" />
     <bpmn:messageFlow id="Flow_1rvp0uf" sourceRef="Participant_09s0n6r" targetRef="Event_0yt42mz" />
@@ -13,9 +13,9 @@
     <bpmn:messageFlow id="Flow_04zw3vp" sourceRef="Activity_1knv4gv" targetRef="Participant_1dxapzq" />
     <bpmn:messageFlow id="Flow_0l1hzri" sourceRef="Participant_1607470" targetRef="Event_0k7qpmm" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_0g8kz9d" isExecutable="true" name="F2 Inventory and Seasonal Availability">
+  <bpmn:process id="inventory-seasonal-availability" isExecutable="true" name="F2 Inventory and Seasonal Availability">
     <bpmn:laneSet id="LaneSet_0tl3lwz">
-      <bpmn:lane id="Lane_1w7vtzs" name="Marketplace operations">
+      <bpmn:lane id="Lane_1w7vtzs" name="Marketplace Platform">
         <bpmn:flowNodeRef>Event_0yt42mz</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0jq1bif</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_158vgre</bpmn:flowNodeRef>
@@ -188,7 +188,7 @@
     <bpmn:sequenceFlow id="Flow_1vhcup5" sourceRef="Gateway_18mlopo" targetRef="Event_0eb6t8d" />
     <bpmn:sequenceFlow id="Flow_1klohxp" sourceRef="Event_0g3ep4s" targetRef="Activity_1xtvtom" />
     <bpmn:sequenceFlow id="Flow_1drh37y" sourceRef="Activity_1xtvtom" targetRef="Event_0s09mrn" />
-    <bpmn:startEvent id="Event_0k7qpmm" name="Order paid - reduce stock">
+    <bpmn:startEvent id="Event_0k7qpmm" name="Order paid – reduce stock">
       <bpmn:documentation>This branch represents how the inventory management process responds to a stock-reduction request following a successful order. It updates stock quantities, checks product availability and sends notifications where necessary. The ordering and payment processes themselves are outside the scope of this model.</bpmn:documentation>
       <bpmn:outgoing>Flow_0urmnr7</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_0x1jrxl" messageRef="Message_Event_0k7qpmm" />

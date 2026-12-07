@@ -19,7 +19,7 @@ class OrderingProcessTest {
   @BeforeEach void deploy() throws Exception {
     var folder=Path.of("..","..","camunda","f2");
     var deployment=client.newDeployResourceCommand().addResourceFile(folder.resolve("processes/check-product-stock-status.bpmn").toString());
-    for(var name:new String[]{"place-order-horizontal.bpmn"}) {
+    for(var name:new String[]{"place-order-horizontal.bpmn","inventory-seasonal-availability.bpmn"}) {
       var xml=Files.readString(folder.resolve("processes").resolve(name));
       deployment=deployment.addResourceBytes(xml.replaceAll("<zeebe:userTask\\s*/>", "").getBytes(StandardCharsets.UTF_8),name);
     }
@@ -35,7 +35,7 @@ class OrderingProcessTest {
     client.newCompleteCommand(jobs.getFirst().getKey()).variables(vars).send().join();idle();
   }
   ProcessInstanceEvent order(boolean valid) throws Exception {
-    var instance=client.newCreateInstanceCommand().bpmnProcessId("f2_customer_ordering").latestVersion().send().join();idle();
+    var instance=client.newCreateInstanceCommand().bpmnProcessId("customer-ordering").latestVersion().send().join();idle();
     complete("f2-prepare-order",Map.of("orderId","TEST-ORDER","productOptions",java.util.List.of()));
     assertThat(instance).isWaitingAtElements("Order");
     complete("io.camunda.zeebe:userTask",Map.of("productId","P1","purchasedQuantity",3,"customerName","Synthetic test","customerEmail","test@example.com"));
@@ -46,35 +46,37 @@ class OrderingProcessTest {
     complete("io.camunda.zeebe:userTask",Map.of("demoPaymentOutcome",approved?"approve":"decline"));
     complete("f2-authorize-payment",Map.of("paymentAuthorized",approved,"paymentStatus",approved?"authorized":"declined"));
   }
-  @Test void successfulOrderCapturesAndUsesOriginalLowStockNotification() throws Exception {
+  @Test void acceptedOrderQueuesInventoryAfterCapture() throws Exception {
     var instance=order(true);authorize(true);
-    complete("f2-commit-order",Map.of("orderAccepted",true,"quantity",1,"withinSeason",true,"lowStockThreshold",2));
-    complete("f2-settle-payment",Map.of("paymentStatus","captured","paymentAuthorized",true));
-    complete("f2-available",Map.of());complete("f2-notify-low",Map.of());complete("f2-save-final",Map.of());
+    complete("f2-reserve-order",Map.of("orderAccepted",true));
+    complete("f2-settle-payment",Map.of("paymentStatus","captured"));
+    assertThat(instance).isWaitingAtElements("Handoff");
+    complete("f2-queue-paid-order",Map.of());
     assertThat(instance).isWaitingAtElements("Result");complete("io.camunda.zeebe:userTask",Map.of());
-    assertThat(instance).isCompleted().hasPassedElement("Capture").hasPassedElement("Activity_0a0msio").hasNotPassedElement("Void");
+    assertThat(instance).isCompleted().hasPassedElement("Capture").hasNotPassedElement("Void");
   }
-  @Test void lastItemTriggersOutOfStockNotification() throws Exception {
-    var instance=order(true);authorize(true);
-    complete("f2-commit-order",Map.of("orderAccepted",true,"quantity",0,"withinSeason",true,"lowStockThreshold",2));
-    complete("f2-settle-payment",Map.of("paymentStatus","captured","paymentAuthorized",true));
-    complete("f2-unavailable",Map.of());complete("f2-notify-zero",Map.of());complete("f2-save-final",Map.of());
-    complete("io.camunda.zeebe:userTask",Map.of());
-    assertThat(instance).isCompleted().hasPassedElement("Activity_1knv4gv").hasNotPassedElement("Activity_0a0msio");
+  @Test void paidMessageStartsInventoryAndReachesLowStockNotification() throws Exception {
+    client.newPublishMessageCommand().messageName("f2-order-paid").correlationKey("order-A")
+        .variables(Map.of("orderId","order-A","productId","P1","purchasedQuantity",3)).send().join();
+    idle();
+    complete("f2-reduce-stock",Map.of("quantity",1,"withinSeason",true,"lowStockThreshold",2));
+    complete("f2-available",Map.of());
+    complete("f2-notify-low",Map.of());
+    complete("f2-save-final",Map.of());
   }
   @Test void declinedPaymentCannotCommitStock() throws Exception {
     var instance=order(true);authorize(false);complete("io.camunda.zeebe:userTask",Map.of());
-    assertThat(instance).isCompleted().hasPassedElement("Reject").hasNotPassedElement("Activity_0wf1ny8").hasNotPassedElement("Capture");
+    assertThat(instance).isCompleted().hasPassedElement("Reject").hasNotPassedElement("Reserve").hasNotPassedElement("Capture");
   }
   @Test void insufficientStockIsRejectedBeforePayment() throws Exception {
     var instance=order(false);complete("io.camunda.zeebe:userTask",Map.of());
-    assertThat(instance).isCompleted().hasPassedElement("Reject").hasNotPassedElement("Authorize").hasNotPassedElement("Activity_0wf1ny8");
+    assertThat(instance).isCompleted().hasPassedElement("Reject").hasNotPassedElement("Authorize").hasNotPassedElement("Reserve");
   }
   @Test void stockRaceVoidsAuthorization() throws Exception {
     var instance=order(true);authorize(true);
-    complete("f2-commit-order",Map.of("orderAccepted",false));
+    complete("f2-reserve-order",Map.of("orderAccepted",false));
     complete("f2-settle-payment",Map.of("paymentStatus","voided","paymentAuthorized",false));
     complete("io.camunda.zeebe:userTask",Map.of());
-    assertThat(instance).isCompleted().hasPassedElement("Void").hasNotPassedElement("Capture").hasNotPassedElement("Activity_0kb95hx");
+    assertThat(instance).isCompleted().hasPassedElement("Void").hasNotPassedElement("Capture").hasNotPassedElement("Handoff");
   }
 }

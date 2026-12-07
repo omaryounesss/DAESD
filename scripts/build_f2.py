@@ -42,6 +42,12 @@ def write(tree,path):
 tree=E.parse(SOURCE/'inventory-seasonal-availability.bpmn');root=tree.getroot();p=root.find(tag('process'))
 p.set('isExecutable','true');p.set('name','F2 Inventory and Seasonal Availability')
 nodes={e.get('id'):e for e in root.iter() if e.get('id')}
+old_id = p.get('id')
+for element in root.iter():
+    for key, value in list(element.attrib.items()):
+        if value == old_id:
+            element.set(key, 'inventory-seasonal-availability')
+nodes['Event_0k7qpmm'].set('name', 'Order paid – reduce stock')
 messages=[('Event_0yt42mz','f2-stock-update',None),('Event_0k7qpmm','f2-order-paid',None),
           ('Event_0ii4tpz','f2-season-start',None),('Event_0g3ep4s','f2-season-end',None)]
 for event,name,key in messages:
@@ -123,7 +129,7 @@ for ident,source,target in [('Flow_ProducerPrepare','Start_ProducerUpdate','Task
     add(p,'sequenceFlow',{'id':ident,'sourceRef':source,'targetRef':target})
 lanes=p.find(tag('laneSet'))
 platform=nodes['Lane_1w7vtzs']
-platform.set('name','Marketplace operations')
+platform.set('name','Marketplace Platform')
 for ident in ('Start_ProducerUpdate','Task_SubmitStockUpdate','Event_0pab392'):
     if not any(ref.text==ident for ref in platform.findall(tag('flowNodeRef'))):
         add(platform,'flowNodeRef',text=ident)
@@ -186,7 +192,7 @@ form('f2-inventory-review','Review invalid stock update',[
 # Preserve the producer's exported date controls, IDs and layout. These source
 # forms are canonical; edit them when saving later Modeler form changes.
 for fid in ('f2-stock-correction','f2-stock-update'):
-    source=ROOT/'source/forms'/f'{fid}.form'
+    source=ROOT/'camunda/f2/forms'/f'{fid}.form'
     obj=json.loads(source.read_text(encoding='utf-8'))
     expected={'quantity','availableFrom','availableUntil'}
     if fid=='f2-stock-update':expected.add('productId')
@@ -196,6 +202,5 @@ for fid in ('f2-stock-correction','f2-stock-update'):
     for key in ('availableFrom','availableUntil'):
         if (keyed[key].get('type'),keyed[key].get('subtype'))!=('datetime','date'):
             raise ValueError('Producer season controls must be date-only: '+fid)
-    (ROOT/'camunda/f2/forms'/f'{fid}.form').write_bytes(source.read_bytes())
 print('Built two BPMN files and three forms with documented Tasklist refinements; operational sources untouched.')
 

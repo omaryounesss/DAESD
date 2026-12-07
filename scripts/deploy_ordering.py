@@ -7,7 +7,7 @@ import worker,connect_f2
 
 def deployment_files():
  folder=ROOT/'camunda/f2'
- return [folder/'processes'/name for name in ('place-order-horizontal.bpmn','check-product-stock-status.bpmn')]+sorted((folder/'forms').glob('*.form'))
+ return [folder/'processes'/name for name in ('place-order-horizontal.bpmn','inventory-seasonal-availability.bpmn','check-product-stock-status.bpmn')]+sorted((folder/'forms').glob('*.form'))
 
 def deployment_body():
  boundary='ordering-'+uuid.uuid4().hex;body=bytearray()

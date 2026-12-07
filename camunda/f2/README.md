@@ -4,10 +4,10 @@ Current implementation: Tasklist producer forms, persistent message-based season
 
 ## Start
 
-Stop the previous shared inventory worker with Ctrl+C. From ordinary PowerShell run:
+Stop the previous shared inventory worker with Ctrl+C. From the repository root in PowerShell run:
 
 ```powershell
-& "C:\Users\omarf\Documents\Projects\DaESD\f2-work\services\inventory-service\activate-f2.cmd"
+& ".\services\inventory-service\activate-f2.cmd"
 ```
 
 This deploys exactly two BPMNs and three forms to the existing UWE cluster, then launches the shared F1/F2 worker and the local notification simulator. Expect DEPLOYED, CONNECTED and NOTIFICATIONS ready. Existing credentials remain outside the repository. Startup does not seed or reset products. Use one worker per catalogue.
@@ -16,7 +16,7 @@ For a restart without deployment, run `services/inventory-service/start-f2.cmd`.
 
 ## Producer and administrator
 
-In Tasklist > Processes, search `Process_0g8kz9d` and start the process. The worker loads catalogue product choices and generates an update ID. Complete **Update stock and seasonal availability** with a new total quantity and inclusive dates. Invalid dates open **Correct stock and seasonal availability** with errors and submitted values. Three invalid attempts open **Review invalid stock update**. Allow another correction or reject; review has an interrupting PT48H deadline.
+In Tasklist > Processes, search `inventory-seasonal-availability` and start the process. The worker loads catalogue product choices and generates an update ID. Complete **Update stock and seasonal availability** with a new total quantity and inclusive dates. Invalid dates open **Correct stock and seasonal availability** with errors and submitted values. Three invalid attempts open **Review invalid stock update**. Allow another correction or reject; review has an interrupting PT48H deadline.
 
 Forms are `f2-stock-update`, `f2-stock-correction`, `f2-inventory-review`. All use deployment binding and must be deployed with the BPMNs. Native Tasklist submission/correction and administrator allowance were verified on version 2 on 24 November; see the live report.
 
@@ -45,7 +45,7 @@ BPMN send-task completion means **durably queued**. Outbox delivery and service 
 | f2-season-start / f2-season-end | productId, seasonVersion, seasonBoundary, seasonDue | Scheduler-controlled seasonal routes |
 | f2-stock-corrected | Legacy updateId correlation | Only old version-1 instances still waiting for a correction message |
 
-Overselling currently produces an incident without negative stock; it is not a stock-zero notification. Duplicate orders do not deduct again. Payment reservation/refund/compensation design is an upstream integration responsibility, not implemented by this worker.
+Customer checkout reserves units before capture and queues a paid-order message. Inventory deducts once per order ID. Direct messages that exceed unreserved stock raise an incident. See the [customer ordering guide](../../docs/customer-ordering.md) for deployment and the four-case rehearsal.
 
 ## Verification and sources
 

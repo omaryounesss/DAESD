@@ -19,7 +19,6 @@ class InventoryProcessTest {
       for(var file:paths.filter(Files::isRegularFile).toList()) {
         if(!file.toString().endsWith(".bpmn") && !file.toString().endsWith(".form")) continue;
         if(file.getFileName().toString().equals("check-product-stock-status.bpmn")) continue;
-        if(file.getFileName().toString().equals("place-order.bpmn")) continue; // alias; same process ID as horizontal
         // Embedded test engine uses job-based user tasks; deployment files keep native Tasklist tasks.
         var bytes=Files.readString(file).replaceAll("<zeebe:userTask\\s*/>", "").getBytes(java.nio.charset.StandardCharsets.UTF_8);
         deployment=deployment.addResourceBytes(bytes,file.getFileName().toString());
@@ -34,7 +33,7 @@ class InventoryProcessTest {
     client.newCompleteCommand(jobs.getFirst().getKey()).variables(vars).send().join();idle();
   }
   io.camunda.zeebe.client.api.response.ProcessInstanceEvent update() throws Exception {
-    var instance=client.newCreateInstanceCommand().bpmnProcessId("Process_0g8kz9d").latestVersion()
+    var instance=client.newCreateInstanceCommand().bpmnProcessId("inventory-seasonal-availability").latestVersion()
       // Isolate the validation/review routes after the message start. Zeebe does
       // not support startBeforeElement on START_EVENT; the native producer entry
       // is exercised separately by producerCanStartAndSubmitFromTasklist.
@@ -62,7 +61,7 @@ class InventoryProcessTest {
     assertThat(instance).isCompleted().hasPassedElement("Event_1xmyihl").hasNotPassedElement("Activity_0t8snic");
   }
   @Test void producerCanStartAndSubmitFromTasklist() throws Exception {
-    var instance=client.newCreateInstanceCommand().bpmnProcessId("Process_0g8kz9d").latestVersion().send().join();idle();
+    var instance=client.newCreateInstanceCommand().bpmnProcessId("inventory-seasonal-availability").latestVersion().send().join();idle();
     complete("f2-prepare-update",Map.of("updateId","UI-test","correctionAttempts",0,"productOptions",java.util.List.of()));
     assertThat(instance).isWaitingAtElements("Task_SubmitStockUpdate");
     complete("io.camunda.zeebe:userTask",Map.of("productId","P1","quantity",10,"availableFrom","2026-11-01","availableUntil","2026-12-31"));

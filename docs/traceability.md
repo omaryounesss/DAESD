@@ -137,20 +137,20 @@ Variables, Forms and the full element-by-element mapping: [camunda-variables.md]
 
 Update this table whenever a name changes at any level, in the same pull request as the change. Before each sprint review, check every row has a real element in every column.
 
-## 7. Current executable integration supplement - 24 November 2026
+## 7. Current executable integration supplement
 
 The source-model columns above retain their authors' operational terminology. The following records implementation, without certifying approval by those authors.
 
 | Row | Current executable evidence |
 | --- | --- |
 | 1.8 | `camunda/f1/processes/product-listing-publication.bpmn`: `Task_PublishListing` uses `f1-publish-product`; shared worker persists product and traceability before notification. Python publication/restart/deduplication checks cover the database boundary. |
-| 2.1 | `Process_0g8kz9d`, original validation and availability branches; stock and inclusive season rules enforced by the shared worker. |
+| 2.1 | `inventory-seasonal-availability`, original validation and availability branches; stock and inclusive season rules enforced by the shared worker. |
 | 2.2 | Native submission `Task_SubmitStockUpdate`, correction `Event_0pab392`, administrator `Activity_07qa1zf`; three deployment-bound forms. Form outputs exclude counters and validation flags. Obsolete incoming correction message flow removed. |
 | 2.3 | Low/zero-stock send jobs persist an outbox event, then a separate local HTTP Notification Service accepts idempotent simulated receipts. No email/SMS claim. |
 | 2.4 | Existing seasonal routes use `f2-season-start`/`f2-season-end`, emitted by a durable per-product scheduler. End fires after the inclusive last date. Stale versions are rejected. |
-| 2.5 | `f2-order-paid` supplies productId/orderId/purchasedQuantity; duplicate business order cannot deduct twice. Insufficient stock currently produces an incident, not a refund or payment compensation flow. |
+| 2.5 | Customer checkout reserves available units after authorization, captures simulated payment and queues `f2-order-paid` with `productId`, `orderId` and `purchasedQuantity`. The inventory message start `Order paid – reduce stock` consumes the reservation and deducts once per order ID. Its availability and low/zero-stock notification routes follow. Failed validation and declined payments send no message. A stock conflict at reservation voids authorization. |
 
-Executable lane `Marketplace operations` includes form tasks and automated services; Tasklist itself is not a responsible actor. Administrator review remains separate. No producer ownership/authentication is implied by the lane or dropdown.
+Executable lane `Marketplace Platform` includes form tasks and automated services; Tasklist itself is not a responsible actor. Administrator review remains separate. No producer ownership/authentication is implied by the lane or dropdown.
 
 See [F2 mapping](f2-tasklist-refinement.md), [live evidence](f2-tasklist-live-validation-2026-11-24.md), [F1 evidence provenance](f1-testing-correction.md), [demonstration guide](task1-demo-guide.md) and [readiness gates](task1-final-readiness.md). Operational source files are unchanged; AI assistance and the final executable refinements require truthful acknowledgement and group review.
 
