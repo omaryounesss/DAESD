@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="e24511c" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="ea0e7cd" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
   <bpmn:collaboration id="Collaboration_18adoet">
     <bpmn:participant id="Participant_00ej6yr" name="Marketplace" processRef="Process_06e5ce5" />
     <bpmn:participant id="Participant_06rxsnm" name="Producer" />
     <bpmn:participant id="Participant_1smmc2l" name="Organic Certification Service" />
-    <bpmn:messageFlow id="Flow_0ffhbcu" sourceRef="Participant_06rxsnm" targetRef="Event_1deis7f" />
+    <bpmn:messageFlow id="Flow_0ffhbcu" name="Product Details" sourceRef="Participant_06rxsnm" targetRef="Event_1deis7f" />
     <bpmn:messageFlow id="Flow_1r13om3" sourceRef="Activity_1tfq5s9" targetRef="Participant_06rxsnm" />
     <bpmn:messageFlow id="Flow_0guozqo" sourceRef="Participant_06rxsnm" targetRef="Event_1f9881m" />
-    <bpmn:messageFlow id="Flow_0d3w5qh" name="Certification verification request" sourceRef="Activity_1pqbqjx" targetRef="Participant_1smmc2l" />
-    <bpmn:messageFlow id="Flow_0pnzg2j" name="Certification verification&#10;result" sourceRef="Participant_1smmc2l" targetRef="Event_0363nad" />
+    <bpmn:messageFlow id="Flow_0d3w5qh" name="Certification check request" sourceRef="Activity_1pqbqjx" targetRef="Participant_1smmc2l" />
+    <bpmn:messageFlow id="Flow_0pnzg2j" name="Certification result" sourceRef="Participant_1smmc2l" targetRef="Event_0363nad" />
     <bpmn:messageFlow id="Flow_0vuhtwm" sourceRef="Activity_1fh3624" targetRef="Participant_06rxsnm" />
     <bpmn:messageFlow id="Flow_0rdx25f" sourceRef="Participant_06rxsnm" targetRef="Event_081cvd7" />
     <bpmn:messageFlow id="Flow_087zyyi" sourceRef="Activity_0j4co9u" targetRef="Participant_06rxsnm" />
@@ -1036,6 +1036,9 @@
       <bpmndi:BPMNEdge id="Flow_0ffhbcu_di" bpmnElement="Flow_0ffhbcu">
         <di:waypoint x="290" y="140" />
         <di:waypoint x="290" y="712" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="212" y="263" width="75" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1r13om3_di" bpmnElement="Flow_1r13om3">
         <di:waypoint x="1120" y="880" />
@@ -1049,14 +1052,14 @@
         <di:waypoint x="1340" y="910" />
         <di:waypoint x="1340" y="1130" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1330" y="965" width="59" height="40" />
+          <dc:Bounds x="1343" y="958" width="69" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0pnzg2j_di" bpmnElement="Flow_0pnzg2j">
         <di:waypoint x="1510" y="1130" />
         <di:waypoint x="1510" y="838" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1460" y="952" width="59" height="40" />
+          <dc:Bounds x="1445" y="958" width="65" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0vuhtwm_di" bpmnElement="Flow_0vuhtwm">

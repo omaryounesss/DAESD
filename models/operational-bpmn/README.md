@@ -1,5 +1,4 @@
 
-
 # Operational BPMN Models
 
 | Field | Details |
@@ -7,7 +6,7 @@
 | Module | Distributed and Enterprise Software Development (UFCFTR-30-3) |
 | Project | Bristol Regional Food Network — Online Food Marketplace |
 | Use Case | UC1 — Producer Product Listing and Inventory Management |
-| Contributor | Zain-Eldin Sharaf (Member 3) |
+| Contributor | Zaineldin Sharaf (Member 3) |
 | Functionalities | F1 — Product Listing, Validation and Publication; F2 — Inventory and Seasonal Availability Management |
 
 ## Overview
@@ -20,6 +19,10 @@ Two major functionalities are covered:
 
 1. **Functionality 1:** Product Listing, Validation and Publication
 2. **Functionality 2:** Inventory and Seasonal Availability Management
+
+Both functionalities have been designed to reflect the stakeholder requirements identified during Sprint 1, while providing sufficient operational detail to support executable process implementation in Camunda.
+
+The models separate business process design from implementation-specific configuration, allowing the underlying workflows to remain understandable independently of the technologies used to execute them.
 
 ## Functionality 1 — Product Listing, Validation and Publication
 
@@ -77,11 +80,23 @@ The model includes:
 - Alternative and exception paths
 - Data objects and data stores for catalogue, certification and traceability information
 
+### Design Rationale
+
+Product validation is grouped into an expanded subprocess to separate individual validation activities from the main publication workflow and improve model readability.
+
+An event-based gateway distinguishes between receiving a certification response and reaching the response timeout. Limited retries and manual administrative review prevent temporary service unavailability from automatically resulting in rejected listings.
+
+The non-interrupting boundary timer allows overdue manual reviews to be escalated without cancelling the review itself.
+
+These decisions balance the producer's need for an efficient listing process against the marketplace's responsibility to maintain accurate product information and trustworthy organic claims.
+
 ### Product Traceability
 
 A separate BPMN model, `record_product_traceability.bpmn`, documents the traceability-recording activity associated with product publication.
 
 This supports the marketplace's requirement to maintain product origin and traceability information.
+
+Separating traceability recording into a reusable process reduces the complexity of the main listing workflow and provides an identifiable integration point for future traceability functionality.
 
 ### Files
 
@@ -96,7 +111,9 @@ This supports the marketplace's requirement to maintain product origin and trace
 
 ### Implementation Status
 
-Functionality 1 is complete as a design-stage operational BPMN model. The executable Camunda implementation, including task workers, process variables and forms, is a separate group implementation activity.
+Functionality 1 is complete as an operational BPMN model. The corresponding executable Camunda implementation has been developed separately by Member 4, including implementation-specific task configuration, process variables and forms.
+
+The operational model provides the detailed business process design upon which the executable implementation is based.
 
 ## Functionality 2 — Inventory and Seasonal Availability Management
 
@@ -153,6 +170,10 @@ The model includes two timer-triggered workflows:
 
 These workflows maintain product availability without requiring a producer to submit another update when a season begins or ends.
 
+The two timer events represent distinct business events with different operational outcomes. The season-start workflow requires a stock check before availability can be restored, whereas the season-end workflow makes the product unavailable regardless of its remaining stock quantity.
+
+The scheduling mechanism used in the executable implementation must preserve these business rules without introducing duplicate availability updates.
+
 ### Stock Reduction Integration
 
 A separate message-triggered workflow handles stock reductions following successful orders.
@@ -176,6 +197,16 @@ The model includes:
 - Correction loops, alternative paths and exception handling
 - Data associations with the Product Catalogue
 
+### Design Rationale
+
+The validation subprocess separates stock quantity and seasonal date checks from the main inventory workflow. Correction attempts are limited to prevent indefinite correction loops, with administrative review providing an alternative resolution mechanism.
+
+Stock quantity and seasonal availability are evaluated separately because a product with remaining stock is not necessarily available for purchase.
+
+The interrupting boundary timer terminates an unresolved administrative review after the defined deadline, preventing an invalid update from remaining indefinitely within the review process.
+
+Separate message-triggered and timer-triggered workflows allow inventory management to respond to producer actions, seasonal changes and successful orders independently.
+
 ### Reusable Stock Status Process
 
 A separate BPMN model, `check-product-stock-status.bpmn`, represents the reusable stock-checking activity.
@@ -183,6 +214,8 @@ A separate BPMN model, `check-product-stock-status.bpmn`, represents the reusabl
 The process retrieves the current stock quantity from the Product Catalogue and returns it for use by the calling workflow.
 
 This process is referenced by the season-start automation through a call activity.
+
+Separating stock retrieval into a reusable process provides an opportunity for future workflows to access the same stock-checking functionality without duplicating its process definition.
 
 ### Files
 
@@ -197,6 +230,92 @@ This process is referenced by the season-start automation through a call activit
 
 ### Implementation Status
 
-Functionality 2 is complete as a design-stage operational BPMN model, including the reusable stock-checking process and inventory integration point.
+Functionality 2 is complete as an operational BPMN model, including the reusable stock-checking process and inventory integration point.
 
-Executable Camunda implementation, including service task workers, process variables, timer configuration and external service integration, remains a separate group implementation activity.
+The corresponding executable Camunda implementation has been developed separately by Member 4, with implementation-specific service task configuration, process variables, scheduling and external service integration.
+
+## Notification Design
+
+The two functionalities represent different communication requirements.
+
+Functionality 1 models direct communication with the producer because correction requests, certification decisions and publication outcomes form part of the producer's interaction with the listing process.
+
+Functionality 2 represents automated stock alerts through a separate Notification Service, allowing inventory monitoring to initiate notifications independently of an active producer interaction.
+
+This distinction concerns the operational representation of communication rather than requiring separate notification technologies. Both functionalities could use a shared notification infrastructure in the Task 2 product.
+
+## Business Rule Coverage
+
+The operational models address the following business rules identified in the case-study analysis:
+
+| Business Rule | Operational Representation |
+|---|---|
+| BR-01 — Product listing validation | F1 product validation subprocess and correction workflow |
+| BR-02 — Organic certification verification | F1 external certification verification and certification decision gateway |
+| BR-03 — Exception handling | F1 certification retries, manual review and correction paths |
+| BR-04 — Zero-stock availability | F2 stock quantity checks and automatic removal from availability |
+| BR-05 — Restocking and seasonal availability | F2 seasonal checks and availability restoration |
+| BR-10 — Product traceability | F1 reusable product traceability process |
+
+Additional operational behaviours, including seasonal automation, stock alerts and administrative review, support the agreed functionality scope.
+
+## Model Consistency and Traceability
+
+The operational BPMN models form the connection between stakeholder-level requirements, strategic business processes and executable implementation.
+
+The relationship between the modelling levels is:
+
+1. **i* models:** Identify stakeholder goals, dependencies and requirements.
+2. **Strategic BPMN:** Represents the high-level business processes required to satisfy those requirements.
+3. **Operational BPMN:** Expands the strategic processes into detailed workflows, decisions, interactions and exception paths.
+4. **Executable Camunda models:** Implement the operational behaviour using configured tasks, forms, variables and workers.
+
+Functionality 1 expands the strategic subprocess **Manage product listings**, while Functionality 2 expands **Manage inventory and availability**.
+
+Detailed mappings between these modelling levels are maintained in [traceability.md](../../docs/traceability.md).
+
+## Task 2 Integration Readiness
+
+The operational models establish several integration points for the wider marketplace product.
+
+| Integration Point | Intended Role in Task 2 |
+|---|---|
+| Product Catalogue | Provides validated product information, stock quantities and availability status for customer-facing marketplace functionality |
+| Organic Certification Service | Supports verification of organic certification claims through an external service |
+| Traceability Records | Provides product origin and traceability information for future traceability functionality |
+| Notification Service | Supports automated low-stock and out-of-stock alerts |
+| Order paid – reduce stock | Provides the inventory-side integration point for successful orders from Use Case 2 |
+| Reusable stock-checking process | Supports retrieval of current stock information by relevant workflows |
+
+The separation of reusable processes, external participants and data stores supports future extension without requiring the complete redesign of either operational workflow.
+
+Ordering, payment processing and producer registration remain outside the scope of these operational models.
+
+## Legal, Ethical, Social and Professional Considerations
+
+The operational design addresses several LESP considerations relevant to the marketplace:
+
+- **Legal:** Validation of allergen, origin and product date information supports food safety and traceability responsibilities.
+- **Ethical:** Organic claims must be verified before products are published as organic, reducing the risk of misleading customers.
+- **Social:** Accurate stock and seasonal availability information supports customer confidence and reduces unsuccessful purchasing attempts.
+- **Professional:** Validation, controlled retries, administrative escalation and explicit exception paths support reliable and maintainable business processes.
+
+The models also consider the balance between automated decision-making and human oversight. Administrative review provides an alternative resolution mechanism where automated processing cannot adequately resolve a submission.
+
+These design measures support the wider LESP evaluation but do not independently establish full regulatory compliance.
+
+## Related Documentation
+
+| Document | Purpose |
+|---|---|
+| [Case Study Analysis](../../docs/case-study-analysis.md) | Stakeholder requirements, business rules and project context |
+| [Selected Functionalities](../../docs/selected-functionalities.md) | Agreed scope of Functionality 1 and Functionality 2 |
+| [Traceability](../../docs/traceability.md) | Mapping between stakeholder requirements, strategic BPMN, operational BPMN and executable implementation |
+| [Strategic BPMN Models](../strategic-bpmn/) | High-level business process models |
+| [i* Models](../i-star/) | Stakeholder goals, dependencies and requirements |
+
+## Overall Status
+
+Both operational BPMN functionalities are complete, including their supporting reusable processes and diagram exports.
+
+The models provide the operational design foundation for the executable Camunda implementation and subsequent integration into the Task 2 marketplace product.
