@@ -74,7 +74,3 @@ Offline mode requires dependencies already cached. The full embedded process tes
 
 The complete [LESP review document](../lesp-evaluation.md) explains the legal sources, implementation choices, stakeholder impacts, authorship/evidence responsibilities and Task 2 actions. For the demonstration, explain the link between each safeguard and the harm it reduces: accurate claims, protected information, usable corrections, fair outage handling and auditable decisions. Distinguish existing safeguards from future work and simulated outcomes from real certification or delivery.
 
-## Group-only completion
-
-Confirm selected functionalities with the module team, confirm final model consistency, sign the contribution matrix individually, confirm the live demo arrangement and rehearse each member's Q&A. These are not completed by preparing this document.
-

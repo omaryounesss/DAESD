@@ -38,8 +38,8 @@ Each script task adds its messages to `validationErrors`. The producer sees ever
 | Task | Rule | Message |
 |---|---|---|
 | Validate mandatory product fields | Producer, name, description, category, price, quantity, origin, allergens, harvest, best-before and season dates are present | ". is required." |
-| Validate price and stock quantity | price > 0; quantity � 0 and a whole number | "Price must be greater than zero." / "Quantity cannot be negative." / "Quantity must be a whole number." |
-| Validate seasonal availability dates | season end � season start | "Availability end date must be on or after the start date." |
+| Validate price and stock quantity | price > 0; quantity ≥ 0 and a whole number | "Price must be greater than zero." / "Quantity cannot be negative." / "Quantity must be a whole number." |
+| Validate seasonal availability dates | season end ≥ season start | "Availability end date must be on or after the start date." |
 | Validate origin and harvest information | harvest date not in the future | "Harvest date cannot be in the future." |
 | Validate allergen and date information | best-before after harvest date and not already passed | "Best-before date must be after the harvest date." / "Best-before date has already passed." |
 | Check organic certification details | an organic claim needs a UK control body code (`GB-ORG-nn`) | "A certification reference is required ." / "Certification reference must be a UK organic control body code ." |
@@ -52,19 +52,19 @@ The Yes conditions are Zain's, unchanged:
 
 | Gateway | Condition (Zain's) | Default |
 |---|---|---|
-| Product details valid? | `productDetailsValid = true`  Yes | No  request corrections |
-| Organic claim made? | `organicClaimMade = true`  Yes | No  publication |
-| Certification verified? | `certificationVerified = true`  Yes | No  rejected-claim path |
-| Retry attempts remaining? | `certificationAttempts < 3`  retry | No  manual review |
-| Remove organic claim? | `removeOrganicClaim = true`  Yes | No  withhold |
-| Organic evidence verified? | `manualCertificationVerified = true`  Yes | No  withhold |
+| Product details valid? | `productDetailsValid = true` → Yes | No → request corrections |
+| Organic claim made? | `organicClaimMade = true` → Yes | No → publication |
+| Certification verified? | `certificationVerified = true` → Yes | No → rejected-claim path |
+| Retry attempts remaining? | `certificationAttempts < 3` → retry | No → manual review |
+| Remove organic claim? | `removeOrganicClaim = true` → Yes | No → withhold |
+| Organic evidence verified? | `manualCertificationVerified = true` → Yes | No → withhold |
 
 His "No" conditions were turned into default flows, so a missing variable can never leave an instance stuck with an incident.
 
 The forms use text choices, which are reliable in Camunda Forms, and an output mapping turns each one into Zain's true/false variable:
-- **Rejected-claim form:** `rejectedClaimDecision = "remove-claim"`  `removeOrganicClaim`.
-- **Manual decision form:** `manualReviewDecision = "approve"`  `manualCertificationVerified`.
-- **Certification message:** `certificationStatus = "verified"`  `certificationVerified`.
+- **Rejected-claim form:** `rejectedClaimDecision = "remove-claim"` → `removeOrganicClaim`.
+- **Manual decision form:** `manualReviewDecision = "approve"` → `manualCertificationVerified`.
+- **Certification message:** `certificationStatus = "verified"` → `certificationVerified`.
 
 ## 3. Variables
 

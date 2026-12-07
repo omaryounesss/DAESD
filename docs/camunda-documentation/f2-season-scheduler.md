@@ -20,5 +20,5 @@ The executable BPMN has message-based seasonal starts and no fixed timeDate valu
 
 Historical schedule entries that were completed by the old service-only scheduler remain as historical records. They do not prove Camunda execution. Version-2 P1 seasonVersion 7 start/end were applied through live Camunda on 24 November; see the live report.
 
-Queue/retry tests use temporary databases and injected transports; native live execution evidence is recorded separately. Operational source timer icons remain unchanged pending group-author review of the documented execution refinement.
+Queue/retry tests use temporary databases and injected transports; native live execution evidence is recorded separately. The operational timer representation and executable message-based refinement are mapped in [traceability](../traceability.md), including the operational author’s 7 December review.
 

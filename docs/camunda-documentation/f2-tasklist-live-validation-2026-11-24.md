@@ -1,6 +1,6 @@
 # F2 native Tasklist and integration evidence - 24 November 2026
 
-Environment: UWE Frenchay 2026. Deployment `2251799869041810` installed `Process_0g8kz9d` version 2 and `check_product_stock_status` version 2, with all three forms. Omar ran activate-f2.cmd in ordinary PowerShell and supplied DEPLOYED / CONNECTED / NOTIFICATIONS-ready output. Browser actions used the signed-in cluster UI; this session's direct Python network access remains restricted.
+Environment: UWE Frenchay 2026. Deployment `2251799869041810` installed `Process_0g8kz9d` version 2 and `check_product_stock_status` version 2, with all three forms. Deployment, worker connection and notification readiness were recorded from the launcher output; process execution was observed in the authenticated cluster UI.
 
 ## Live runs
 
@@ -48,5 +48,5 @@ This verifies the timeout route using an accelerated isolated duration, not a re
 - Full live worker-disconnection recovery and an induced HTTP delivery outage remain separate from the local retry/restart tests.
 - P1 was restored to quantity 5, available=true, dates 2026-11-01 to 2026-12-31. Revisions/audit history were retained. Existing published products were not reset.
 - Earlier F1 persistence evidence remains separate. Organic certification and fallback routes were not retested in this run.
-- Main was not merged. Group model-author review, truthful AI disclosure, signed contribution matrix and demonstration rehearsal remain submission responsibilities.
+- This record describes the 24 November deployment, not the final main branch. AI-assisted work remains subject to accurate disclosure.
 

@@ -1,8 +1,6 @@
-# Current candidate update — 25 November 2026
+# Task 1 coverage and evidence register
 
-See [current verification and native rehearsal](task1-verification-2026-11-25.md). This supersedes the older test counts and statements that no payment demonstration exists. The original register below is retained as historical evidence; its human reviews and final native deployment checks are not automatically closed. PR #64 remains the integration candidate.
-
-# Task 1 coverage and evidence checklist
+Historical coverage as of 24–25 November 2026. Subsequent [checkout evidence](../evidence/2026-12-07-f2-checkout.json) and [traceability](../traceability.md) record the December implementation and test outcomes.
 
 Review version, 24 November 2026. Based on existing recorded checks; preparing this checklist does not run tests again. Complete means the stated evidence exists, not that all production requirements or module marks are guaranteed.
 
@@ -53,14 +51,6 @@ Review version, 24 November 2026. Based on existing recorded checks; preparing t
 - One Camunda schema/parser test validated four executable BPMNs.
 - Integrated F1/certification Java test sources compiled with route tests skipped. Full embedded execution was blocked by loopback permissions in this session. Their job-based user tasks and publication double are not native Tasklist/SQLite evidence.
 
-## Prioritised remaining checks
+## Evidence scope
 
-| Priority | Action | When |
-| --- | --- | --- |
-| Before submission | Authors review model refinements, actual AI use and source/export consistency; agree contribution record and module arrangements | Group review |
-| Before submission | Rehearse the agreed final main candidate using documented bundles and the shared database; record its commit and deployment versions | After integration approval |
-| Useful additional confidence | Fresh connected-version F1 invalid/correction replay; isolated non-interrupting 24-hour escalation fixture or permitted embedded run | If time or assessor expectations justify it; do not relabel historical evidence |
-| Useful additional confidence | Controlled live notification outage/recovery and future-boundary schedule test | Isolated environment with explicit test data |
-| Before real Task 2 operation | Namespaced certification jobs/invalid-request handling, ownership permissions, payment compensation, real certification and notification channels | Task 2 design/integration |
-
-No new behaviour was added merely to tick a checklist. Unobserved paths remain labelled unobserved. See the [timed demonstration](task1-timed-demonstration.md).
+Historical and accelerated tests retain their original qualifications. The final checkout evidence is linked above; the [demonstration guide](task1-demo-guide.md) describes execution procedures.

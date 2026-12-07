@@ -18,7 +18,7 @@ Started `product-listing-publication` version 11 through native Tasklist. Submis
 
 Initially, Operate history stopped at Request certification verification, with no result, result-timeout history or completion. This was recorded as a pending request rather than proof of a healthy worker. The recovery and successful outcomes below supersede that initial state.
 
-The existing F1 service code was incorporated from commit `84a767f7b71373e15cd08773115fc535d8676bff`. A Windows launcher `services/certification-service/start-certification.cmd` reuses the existing credential file, passing credentials only through the child environment. It creates no new credentials and must not be run alongside a competing old certification worker. The user was asked to restart this worker; the same pending instance should continue if connectivity/permissions are correct.
+The existing F1 service code was incorporated from commit `84a767f7b71373e15cd08773115fc535d8676bff`. A Windows launcher `services/certification-service/start-certification.cmd` reuses the existing credential file, passing credentials only through the child environment. It creates no new credentials and must not be run alongside a competing old certification worker. Worker recovery was subsequently observed in the recorded connected checks.
 
 ## Recovery and completed connected checks
 
@@ -36,5 +36,5 @@ The user restarted the certification worker at 17:22:23. Its log showed our list
 
 The certification worker, shared SQLite worker and separate notification service were exercised together after recovery. Historical F1 evidence remains separately identified; these are fresh connected-version checks. No real certificate was verified: all approval/rejection data explicitly represented synthetic classroom fixtures.
 
-The F1 non-interrupting 24-hour escalation was not newly waited out in this run. Its configuration and inherited test source are present; do not present compilation or previous results as a new live escalation test. The separate F2 PT48H timeout remains supported by its explicitly isolated accelerated fixture.
+The F1 non-interrupting 24-hour escalation was not newly waited out in this run. Its configuration and inherited test source are present; compilation and previous results do not establish a new live escalation test. The separate F2 PT48H timeout remains supported by its explicitly isolated accelerated fixture.
 
