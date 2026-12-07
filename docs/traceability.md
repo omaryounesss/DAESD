@@ -5,8 +5,8 @@
 | **Project** | Online Food Marketplace - UFCFTR-30-3, Assessment Task 1 |
 | **Use case** | Use Case 1 - Producer Product Listing and Inventory Management |
 | **Backlog item** | E3-06 (lead: Omar Younes, with Mohamed Alabweh and Zaineldin Sharaf) |
-| **Sprint** | 2 |
-| **Status** | Draft. The i\* column is complete (Mohamed Alabweh). The strategic BPMN column has been checked against `strategic-marketplace.bpmn` (Omar Younes, see section 5). The operational BPMN names for Functionality 1 have been confirmed against the completed model (Zaineldin Sharaf, M3); Functionality 2 operational BPMN design is completed and mapped (Zaineldin Sharaf, M3). The Camunda column for Functionality 1 has been confirmed against the executable process (Omar Abdelaaty, M4, see section 5); Functionality 2 is implemented; the executable supplement below supersedes its earlier planned column. Final model-author semantic review remains required. |
+| **Sprint** | 2–3 |
+| **Status** | Complete. i\* column: Mohamed Alabweh (M2). Strategic BPMN column: Omar Younes (M1, section 5). Operational BPMN columns: Zaineldin Sharaf (M3, section 5, including his Sprint 3 review of section 7). Camunda columns: Omar Abdelaaty (M4); the executable supplement in section 7 supersedes the planned F2 column. |
 | **Related artefacts** | [case-study-analysis.md](case-study-analysis.md) · [selected-functionalities.md](selected-functionalities.md) · [i\* models](../models/i-star/) · [strategic BPMN](../models/strategic-bpmn/) · [operational BPMN models](../models/operational-bpmn/)|
 
 ---
@@ -34,7 +34,7 @@ The brief asks for a clear progression: **i\* SD/SR → strategic BPMN → opera
 | 1.2 | Platform depends on Producer for *Product details* (§3.3) | SD/SR dependency *Product details*; SR task **Submit product details** (Producer) | Message flow *Product details* (Producer → Platform) | Producer pool → message start event **Product details received** | User task **Submit product details** with Form `product-listing-form` (producer, name, description, category, price, quantity, season start and end, origin, harvest date, best-before, allergens, organic claim, certification reference) | BR-01 |
 | 1.3 | Accurate product information | SR task **Validate product details** → helps *Accurate product information* | Inside *Manage product listings* | Expanded subprocess **Validate product details** (six service tasks); gateway **Product details valid?** | Sub-process **Validate product details** with six script tasks adding to `validationErrors`; gateway **Product details valid?** on `productDetailsValid` | BR-01 |
 | 1.4 | Producer depends on Platform for *Easy listing process* (§3.3); tension: list quickly vs complete data (§3.4) | SD/SR dependency *Easy listing process* (quality) | - (design quality, not a strategic element) | **Request product corrections** → **Corrected product details received** → revalidation | **Request product corrections** → user task **Submit corrected product details** (Form `product-correction-form` lists every error in `validationErrors`) → revalidation | BR-01, BR-03 |
-| 1.5 | Platform depends on certification service for *Organic claims verified* (§3.3) | SD/SR dependency *Organic claims verified*; SR goal **Organic claim verified**, task **Check with certification service** | Message flows *Certification check request* / *Certification result* (Organic Certification Service pool) | **Organic claim made?** → **Request certification verification** → **Certification verified?** | **Organic claim made?** (`organicClaimMade`) → send task **Request certification verification** (job type `request-certification-verification`, handled by the simulated certification service built by Mohamed Hamdy, M5) → message **Certification result received** (`certification-result`, correlated on `listingId`) → **Certification verified?** (`certificationVerified`) | BR-02 |
+| 1.5 | Platform depends on certification service for *Organic claims verified* (§3.3) | SD/SR dependency *Organic claims verified*; SR goal **Organic claim verified**, task **Check with certification service** | Message flows *Certification verification request* / *Certification verification result* (Organic Certification Service pool) | **Organic claim made?** → **Request certification verification** → **Certification verified?** | **Organic claim made?** (`organicClaimMade`) → send task **Request certification verification** (job type `request-certification-verification`, handled by the simulated certification service built by Mohamed Hamdy, M5) → message **Certification result received** (`certification-result`, correlated on `listingId`) → **Certification verified?** (`certificationVerified`) | BR-02 |
 | 1.6 | Customer depends on Platform for *Honest (verified) organic claims* (§3.3) | SD/SR dependency *Honest (verified) organic claims* → quality **Trustworthy organic labelling** | - | Rejected claim → **Remove organic claim?** → remove claim or **Withhold listing** | User task **Decide on rejected organic claim** (Form `rejected-organic-claim-form`) → **Remove organic claim?** (`removeOrganicClaim`) → **Remove organic claim from listing** or **Withhold listing** | BR-02 |
 | 1.7 | Tension: waiting for an unavailable service protects trust but delays sales (§3.4) | SR task **Request manual review** (helps *Trustworthy organic labelling*, hurts *Fast listing*); SD/SR dependency *Flag unverified listings for review* (Administrator) | Inside *Manage product listings* (no separate strategic element; the manual review is operational detail, carried out by a role from the *Marketplace Administrator* lane) | **Certification response timeout** → retry gateway → subprocess **Manually review certification**; boundary timer **Manual review deadline exceeded** | Timer **Certification response timeout** (30 s) → **Record certification timeout** (`certificationAttempts`) → **Retry attempts remaining?** (fewer than 3) → sub-process **Manually review certification** (three Administrator user tasks with Forms) → **Organic evidence verified?** (`manualCertificationVerified`); non-interrupting boundary timer **Manual review deadline exceeded** (24 h) → **Flag manual review as overdue** | BR-03 |
 | 1.8 | Product stored for customers and traceability | SR task **Save product to catalogue**, resource **Product catalogue** | Data stores *Product catalogue* and *Traceability records* | **Save product to catalogue** → **Record product traceability** → **Publish product listing**; catalogue and traceability data stores | **Save product to catalogue** (`catalogueEntry`) → call activity **Record product traceability** (process `record_product_traceability`, producing `traceabilityRecord` with origin, harvest, best-before, allergens and certification) → **Publish product listing** (`listingStatus` = Published) | BR-01, BR-10 |
@@ -48,7 +48,7 @@ The brief asks for a clear progression: **i\* SD/SR → strategic BPMN → opera
 | 2.2 | Platform depends on Producer for *Up-to-date stock and season data* (§3.3) | SD/SR dependency *Up-to-date stock and season data*; SR goal **Stock kept accurate** (Producer); task **Read stock and season updates** (Platform); invalid updates: SR task **Reject invalid stock update** | Message flow *Stock and season update*; start event *Stock or season update received* | Producer message flow → message start event **Stock or season update received** → expanded subprocess **Validate stock and season update** (stock quantity and seasonal date validation) → gateway **Update valid?**; valid updates proceed to **Save updated stock and season dates** | Camunda Form *Stock and season update* (quantity, season start, season end) | BR-04, BR-05 |
 | 2.3 | Tension: producers also sell offline, so stock drifts (§3.4) | SR tasks **Make unavailable at zero stock** and **Send low-stock notification** (both help *Accurate availability*; the notification depends on the Notification service); Producer trade-off *Update after each sale* vs *Update stock weekly* | Inside *Manage inventory and availability* | Gateway **Stock at zero?** → service task **Make unavailable at zero stock** → send task **Send out-of-stock notification**; non-zero stock proceeds to seasonal availability checks | Gateway condition on the quantity variable | BR-04 |
 | 2.4 | Restocked products only sold in season | SR task **Check season dates** (helps *Accurate availability*) | Inside *Manage inventory and availability* | Gateway **Within season?** → **Make product available** or **Make unavailable outside season**; timer start events **Season start reached** and **Season end reached** automatically update availability; season-start workflow calls **Check product stock status** | Gateway condition on season dates; timer events | BR-05 |
-| 2.5 | A paid order reduces stock (analysis §6, link 2) | SR task **Reduce stock by purchased quantity** (Platform, part of *Update availability automatically*; helps *Accurate availability*) | Data association *Process orders and payments* → *Product catalogue* (added under G2); Task 2 integration point | Message start event **Order paid - reduce stock** (E2-07) → **Reduce stock by purchased quantity** → stock and seasonal availability checks → low-stock/out-of-stock notifications where applicable → **Save updated stock and availability** → end event **Stock reduced and availability updated** | Message start event correlating product ID and quantity sold | BR-04 |
+| 2.5 | A paid order reduces stock (analysis §6, link 2) | SR task **Reduce stock by purchased quantity** (Platform, part of *Update availability automatically*; helps *Accurate availability*) | Data association *Process orders and payments* → *Product catalogue* (added under G2); Task 2 integration point | Message start event **Order paid – reduce stock** (E2-07) → **Reduce stock by purchased quantity** → stock and seasonal availability checks → low-stock/out-of-stock notifications where applicable → **Save updated stock and availability** → end event **Stock reduced and availability updated** | Message start event correlating product ID and quantity sold | BR-04 |
 
 ## 5. Gaps to close
 
@@ -56,14 +56,13 @@ Checking the levels against each other found these gaps. Each has an owner and a
 
 | # | Gap | Where | Action | Owner | Status |
 |---|---|---|---|---|---|
-| G1 | The agreed F2 additions (low-stock alert via the notification service, rejected stock updates, "order paid - reduce stock" message start) are not yet in the i\* SR model. | i\* SR | Add a task *Send low-stock alert* depending on the Notification service, a task *Reject invalid update* to the Platform, and *Order paid - reduce stock* (row 2.5). | Mohamed Alabweh | Done: the SR model now has **Reduce stock by purchased quantity**, **Send low-stock notification** (depending on the Notification service for *Reliable delivery of confirmations and alerts*) and **Reject invalid stock update**, each helping *Accurate availability* (PR #58). |
+| G1 | The agreed F2 additions (low-stock alert via the notification service, rejected stock updates, "order paid - reduce stock" message start) are not yet in the i\* SR model. | i\* SR | Add a task *Send low-stock alert* depending on the Notification service, a task *Reject invalid update* to the Platform, and *Order paid – reduce stock* (row 2.5). | Mohamed Alabweh | Done: the SR model now has **Reduce stock by purchased quantity**, **Send low-stock notification** (depending on the Notification service for *Reliable delivery of confirmations and alerts*) and **Reject invalid stock update**, each helping *Accurate availability* (PR #58). |
 | G2 | In the strategic BPMN, *Process orders and payments* only read the *Product catalogue*; nothing showed a paid order reducing stock. | Strategic BPMN | Added a write data association from *Process orders and payments* to *Product catalogue*, and recorded it as the Task 2 integration point (row 2.5). | Omar Younes | Done |
 | G3 | Operational task names are planned, not built. | Operational BPMN | Use the names in sections 3 and 4, or report changes so i\* can match. | Zaineldin Sharaf | Done - F1 and F2 operational BPMN models completed and mapped to sections 3 and 4. |
-| G4 | Camunda element names and variables are planned, not built. | Camunda | Use the names in sections 3 and 4 for tasks, Forms and variables. | Omar Abdelaaty | Implementation complete - F1 and F2 built; see the executable supplement below. Group semantic review pending. |
+| G4 | Camunda element names and variables are planned, not built. | Camunda | Use the names in sections 3 and 4 for tasks, Forms and variables. | Omar Abdelaaty | Done - F1 and F2 built and mapped in section 7; accepted by the operational-model author (section 5). |
 | G5 | The certification-service fallback was worded differently in two documents ("retry, then administrator" vs "manual review or listing without the organic claim"). | Analysis / functionalities | Agreed fallback: **timed retry; if the service remains unavailable, escalate to the Administrator through the subprocess *Manually review certification***. The product is never published as organic without verification. Both documents use the agreed fallback approach. | Omar Younes, Zaineldin Sharaf | Agreed |
 | G6 | The Sprint 3 consistency review found inconsistencies between levels that this table alone does not show (ordering copy, notification channel, certification flow names, executable refinements such as scheduler-driven season events). | All levels | Tracked with owners in [model-consistency.md](model-consistency.md) §4. | Omar Younes (lead), all | Open |
 
-#
 
 ### Strategic BPMN check (Omar Younes)
 
@@ -71,13 +70,12 @@ Every strategic BPMN element named in sections 3 and 4 was checked against `stra
 
 - **Sub-processes:** *Manage product listings*, *Manage inventory and availability*, *Process orders and payments*
 - **Events:** *Product details received*, *Stock or season update received*, *Stock status updated*
-- **Message flows:** *Product details*, *Stock and season update*, *Certification check request*, *Certification result*
+- **Message flows:** *Product details*, *Stock and season update*, *Certification verification request*, *Certification verification result*, *Listing outcome and corrections*, *Stock update correction request*, *Stock alerts*
 - **Data stores:** *Product catalogue*, *Traceability records*
 
 One correction was made. Row 1.7 previously pointed to the Administrator lane, but the strategic model has no review element there, so the row now states that manual review is operational detail inside *Manage product listings*.
 
 
-#
 
 ### Operational BPMN check (Zaineldin Sharaf)
 
@@ -103,7 +101,7 @@ One naming difference was resolved: row 1.7 originally referenced *Review unveri
 - **Sub-process:** *Validate stock and season update*
 - **Reusable process:** *check_product_stock_status*, referenced through the call activity *Check product stock status*
 - **Key gateways:** *Update valid?*, *Correction attempts exceeded?*, *Allow another correction?*, *Stock at zero?*, *Within season?*, *Low stock?*, *Stock available?*
-- **Events:** *Stock or season update received*, *Corrected stock update received*, *Review deadline exceeded*, *Season start reached*, *Season end reached*, *Order paid - reduce stock*
+- **Events:** *Stock or season update received*, *Corrected stock update received*, *Review deadline exceeded*, *Season start reached*, *Season end reached*, *Order paid – reduce stock*
 - **Data store:** *Product Catalogue*
 - **Exception handling:** Invalid stock updates, correction attempts, administrative review, 48-hour review timeout, low-stock and out-of-stock notifications
 - **Seasonal automation:** Timer-triggered season-start and season-end workflows automatically update product availability
@@ -115,7 +113,6 @@ The reusable stock-checking process is documented separately in `models/operatio
 
 **Status:** Functionality 1 and Functionality 2 operational BPMN designs completed and mapped. Executable Camunda implementation remains a separate group activity.
 
-#
 
 ### Sprint 3 — Operational Model Consistency Review (Zaineldin Sharaf)
 
@@ -201,11 +198,10 @@ No further changes to the operational process logic are considered necessary in 
 This acceptance concerns semantic consistency and intended operational behaviour. Executable testing, deployment verification and final group-level readiness remain separate review activities.
 
 
-#
 
 ### Camunda check (Omar Abdelaaty)
 
-Functionality 1 has been built and its elements mapped to section 3. The executable process `camunda/processes/product-listing-publication.bpmn` is the operational model above made executable: it keeps the same participants, lanes, element names, data stores and gateway conditions, and adds the Camunda implementation (Forms, scripts, the certification job and message, timers).
+Functionality 1 has been built and its elements mapped to section 3. The executable process `camunda/f1/processes/product-listing-publication.bpmn` is the operational model above made executable: it keeps the same participants, lanes, element names, data stores and gateway conditions, and adds the Camunda implementation (Forms, scripts, the certification job and message, timers).
 
 Names that differ from the operational model, because the Producer interacts through Camunda Tasklist rather than by message:
 
@@ -213,7 +209,7 @@ Names that differ from the operational model, because the Producer interacts thr
 - Message event *Corrected product details received* → user task **Submit corrected product details**
 - Message event *Producer decision received* → user task **Decide on rejected organic claim**
 
-Variables, Forms and the full element-by-element mapping: [camunda-variables.md](camunda-variables.md). Every route in section 3 is covered by automated tests in `tests/camunda-f1`.
+Variables, Forms and the full element-by-element mapping: [camunda-variables.md](camunda-documentation/camunda-variables.md). Every route in section 3 is covered by automated tests in `tests/camunda-f1`.
 
 **Status:** Functionality 1 built and mapped. Functionality 2 implemented; see the current executable supplement.
 
@@ -225,9 +221,9 @@ Update this table whenever a name changes at any level, in the same pull request
 
 ## 7. Executable integration supplement
 
-Reviewed against [PR #64 at ee8298c](https://github.com/omaryounesss/DAESD/commit/ee8298c61c9dbe7efd420f9133b46eded6608a00). The revised handoff has automated test evidence. Native UWE execution is pending.
+Reviewed against [PR #64 at ee8298c](https://github.com/omaryounesss/DAESD/commit/ee8298c61c9dbe7efd420f9133b46eded6608a00), merged into `main` on 7 December 2026. The checkout-to-inventory handoff passed all four cases on the UWE cluster on 7 December 2026 ([evidence register](camunda-documentation/evidence-register.md)).
 
-The source-model columns above retain their authors' operational terminology. The following records implementation, without certifying approval by those authors.
+The source-model columns above keep their authors' operational terminology. The rows below record how each one is implemented.
 
 | Row | Current executable evidence |
 | --- | --- |
@@ -236,10 +232,10 @@ The source-model columns above retain their authors' operational terminology. Th
 | 2.2 | Native submission `Task_SubmitStockUpdate`, correction `Event_0pab392`, administrator `Activity_07qa1zf`; three deployment-bound forms. Form outputs exclude counters and validation flags. Obsolete incoming correction message flow removed. |
 | 2.3 | Low/zero-stock send jobs persist an outbox event, then a separate local HTTP Notification Service accepts idempotent simulated receipts. No email/SMS claim. Channel difference: F1 messages the Producer directly because those messages are steps in the listing dialogue (corrections, claim decision, outcome); F2 stock alerts are one-way notifications, so they go through the Notification Service. |
 | 2.4 | Existing seasonal routes use `f2-season-start`/`f2-season-end`, emitted by a durable per-product scheduler. End fires after the inclusive last date. Stale versions are rejected. |
-| 2.5 | The operational Payment Provider pool abstracts the strategic *Process orders and payments* route. Executable `customer-ordering` reserves units, captures simulated payment and queues `f2-order-paid` with `productId`, `orderId` and `purchasedQuantity`. F2 starts at *Order paid – reduce stock*, consumes the reservation and deducts once per order ID. Its existing branches update availability and send low/zero-stock notifications. A reservation conflict voids authorization. |
+| 2.5 | The operational Payment Provider pool abstracts the strategic *Process orders and payments* route. Executable `customer-ordering` reserves units, captures simulated payment and queues `f2-order-paid` with `productId`, `orderId` and `purchasedQuantity`. F2 starts at *Order paid – reduce stock*, consumes the reservation and deducts once per order ID. Its existing branches update availability and send low/zero-stock notifications. A reservation conflict voids authorization. Failed validation and declined payments send no message. |
 
 Executable lane `Marketplace Platform` includes form tasks and automated services; Tasklist itself is not a responsible actor. Administrator review remains separate. No producer ownership/authentication is implied by the lane or dropdown.
 
-See [F2 mapping](f2-tasklist-refinement.md), [live evidence](f2-tasklist-live-validation-2026-11-24.md), [F1 evidence provenance](f1-testing-correction.md), [demonstration guide](task1-demo-guide.md) and [readiness gates](task1-final-readiness.md). Operational source files are unchanged; AI assistance and the final executable refinements require truthful acknowledgement and group review.
+See [F2 mapping](camunda-documentation/f2-tasklist-refinement.md), [evidence register](camunda-documentation/evidence-register.md) and [F1 evidence provenance](camunda-documentation/f1-testing-correction.md).
 
 

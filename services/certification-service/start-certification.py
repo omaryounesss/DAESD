@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / 'services/inventory-service'))
 import connect_f2
 
 def main():
-    connect_f2.load_credentials(Path.home() / 'Downloads/daesd-omar-f2-worker-springboot.properties')
+    connect_f2.load_credentials(connect_f2.credentials_path())
     client_id = os.environ.get('CAMUNDA_CLIENT_ID') or os.environ.get('ZEEBE_CLIENT_ID')
     secret = os.environ.get('CAMUNDA_CLIENT_SECRET') or os.environ.get('ZEEBE_CLIENT_SECRET')
     if not client_id or not secret:

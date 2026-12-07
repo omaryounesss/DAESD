@@ -1,19 +1,19 @@
 # Simulated Organic-Certification Service (E4-01)
 
-Integration note (24 November 2026): this service was incorporated from F1 commit `84a767f7b71373e15cd08773115fc535d8676bff`; its business implementation is unchanged. F1 process/form files in this review branch live under `camunda/f1`. On Omar's Windows machine, `start-certification.cmd` loads the existing credentials file in Downloads and starts this Java service without writing credentials into the project. Stop a competing old certification worker first. The launcher requires cached Maven dependencies (`-o`); if a dependency is missing, use the owner's normal approved Maven setup. Confirm operation through a completed request/result in Operate, not just the startup message.
+Integration note: this service came into `main` with Functionality 1 (commit `84a767f`); its business logic is unchanged. F1 process and form files are under `camunda/f1`. Start it with `start-certification.cmd` (Windows) or `python services/certification-service/start-certification.py`. Both read the Camunda credentials file named by `DAESD_CAMUNDA_CREDENTIALS` (or the default file in your Downloads folder) and never write credentials into the project. Stop any older certification worker first, and confirm it is working through a completed request and result in Operate, not just the startup message.
 
 Owner: Mohamed Hamdy (M5). Backlog item E4-01 (#51), used by E1-04 (#33) and E1-05 (#34).
 
-A stand-in for a real UK organic control body. It answers the service task **Request certification verification** in Functionality 1 (`camunda/processes/product-listing-publication.bpmn`), following the contract in [docs/camunda-variables.md 5](../../docs/camunda-variables.md).
+A stand-in for a real UK organic control body. It answers the service task **Request certification verification** in Functionality 1 (`camunda/f1/processes/product-listing-publication.bpmn`), following the contract in [docs/camunda-variables.md §5](../../docs/camunda-documentation/camunda-variables.md).
 
 ## How it works
 
 ```
 Camunda F1 process                          Certification service
-������������������                          ���������������������
-Request certification verification  ��job��?  1. read listingId, certificationReference, producerName
-                                    ?�done��  2. complete the job straight away
-Wait for certification result       ?��msg��  3. publish "certification-result"
+──────────────────                          ─────────────────────
+Request certification verification  ──job──▶  1. read listingId, certificationReference, producerName
+                                    ◀─done──  2. complete the job straight away
+Wait for certification result       ◀──msg──  3. publish "certification-result"
   (30 s timeout, up to 3 attempts)               correlation key = listingId
                                                  certificationStatus = "verified" | "rejected"
                                                  (no message = service unavailable)
@@ -75,10 +75,8 @@ export ZEEBE_CLIENT_SECRET=...
 
 With the service running, start F1 in Tasklist and tick "organic":
 
-1. `GB-ORG-05`  the listing is published as organic.
-2. `GB-ORG-99`  the rejected-claim decision form appears.
-3. `GB-ORG-00`  wait about 90 seconds  three administrator review tasks appear.
+1. `GB-ORG-05` → the listing is published as organic.
+2. `GB-ORG-99` → the rejected-claim decision form appears.
+3. `GB-ORG-00` → wait about 90 seconds → three administrator review tasks appear.
 
 The service logs every request and reply in the terminal.
-
-

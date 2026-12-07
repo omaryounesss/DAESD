@@ -16,6 +16,13 @@ ALLOWED={'CAMUNDA_REST_ADDRESS','ZEEBE_REST_ADDRESS','CAMUNDA_CLIENT_ID','ZEEBE_
  'CAMUNDA_CLIENT_SECRET','ZEEBE_CLIENT_SECRET','CAMUNDA_OAUTH_URL','ZEEBE_AUTHORIZATION_SERVER_URL',
  'CAMUNDA_TOKEN_AUDIENCE','ZEEBE_TOKEN_AUDIENCE','CAMUNDA_ACCESS_TOKEN','F2_TIMER_PRODUCT_ID'}
 
+DEFAULT_CREDENTIALS=Path.home()/'Downloads'/'daesd-omar-f2-worker-springboot.properties'
+
+def credentials_path():
+    """Credentials file location: DAESD_CAMUNDA_CREDENTIALS if set, otherwise the default download location."""
+    configured=os.environ.get('DAESD_CAMUNDA_CREDENTIALS')
+    return Path(configured).expanduser() if configured else DEFAULT_CREDENTIALS
+
 def load_credentials(path):
     # Parse assignments as data. Never run a downloaded shell/env file as code.
     aliases={'camunda.client.auth.client-id':'CAMUNDA_CLIENT_ID',

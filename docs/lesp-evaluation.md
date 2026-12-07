@@ -6,7 +6,7 @@
 | **Use case** | Use Case 1 – Producer Product Listing and Inventory Management |
 | **Backlog item** | Sprint 3: *Legal, ethical, social and professional (LESP) evaluation* (M2 Mohamed Alabweh with M1 Omar Younes) |
 | **Builds on** | [case-study-analysis.md §8](case-study-analysis.md) and the 24 November `task1-lesp-considerations.md`, which this document replaces |
-| **Evaluated artefacts** | i\* SD/SR models · strategic BPMN · F1 and F2 operational BPMN · F1, F2 and ordering executables · shared inventory worker, season scheduler, notification and payment simulations (integration candidate, PR #64) |
+| **Evaluated artefacts** | i\* SD/SR models · strategic BPMN · F1 and F2 operational BPMN · F1, F2 and ordering executables · shared inventory worker, season scheduler, notification and payment simulations (`main` after PR #64) |
 | **Related** | [traceability.md](traceability.md) · [model-consistency.md](model-consistency.md) |
 
 ---
@@ -149,7 +149,7 @@ Evidence references are to [case-study-analysis.md](case-study-analysis.md). Eve
 **Design impact for Task 2.**
 
 1. Keep BR-06 as the legal safeguard: re-check availability at checkout through `check_product_stock_status`.
-2. Keep the authorise → re-check → capture-or-void order, and tell the customer in plain words when an order is voided.
+2. Keep the reserve → capture → deduct order, reconcile reservations left by cancelled checkouts, and tell the customer in plain words when an order is voided.
 3. Show "stock last updated" on listings, so customers can judge the information themselves.
 
 ### E4 – Personal data
@@ -254,8 +254,8 @@ Treat accessibility as a requirement in Task 2, not something tested at the end.
 **Evaluation.**
 
 - **Credentials.** Camunda client credentials are loaded from a downloaded configuration file, never written into source, screenshots or GitHub (a rule the team set and kept). The remaining risk is that the credentials file sits on one member's laptop. For Task 2, use per-environment secrets and rotate them when the module ends.
-- **Honest reporting.** The evidence distinguishes Python tests (55 on the November candidate, 53 on the revised candidate), embedded route tests, accelerated fixtures and live runs, and lists what was **not** shown live: F1's 24-hour escalation, and real email delivery. Reporting limits as clearly as successes is the professional standard we are expected to meet. It also obliges us to keep evidence documents current: several still describe superseded states (model-consistency I-17).
-- **Team process.** Implementation stays on reviewed branches until the group agrees to merge (Meeting 07, D1; PR #64). This protects `main`, but it currently means `main` under-represents the work (model-consistency I-04), so completing the agreed merge is a professional obligation before submission.
+- **Honest reporting.** The [evidence register](camunda-documentation/evidence-register.md) distinguishes Python tests (53 passing), embedded route tests, accelerated fixtures and live runs, and lists what was **not** shown live: F1's 24-hour escalation, and real email delivery. Reporting limits as clearly as successes is the professional standard we are expected to meet. It also obliges us to keep evidence documents current: several still describe superseded states (model-consistency I-17).
+- **Team process.** Implementation stayed on reviewed branches until the group agreed to merge (Meeting 07, D1), then reached `main` through PR #64 with a merge commit, so every member's history is kept (model-consistency I-04).
 
 **If overlooked.** Leaked credentials would let anyone drive the processes, and over-claimed evidence would mislead the client and assessors about what the system can do.
 
@@ -324,7 +324,7 @@ The requirements below come directly from this evaluation. Each is linked to an 
 
 1. Allergen snapshot on the order and dispatch note; producer accuracy declaration (E1).
 2. Control body code on listings; scheduled certificate re-verification (E2).
-3. Availability re-checked at checkout; "last updated" shown to customers; one agreed seasonal mechanism (E3, I-03).
+3. Availability reserved and re-checked at checkout; cancelled reservations reconciled; "last updated" shown to customers (E3).
 4. Response timeouts on producer waits; identifiers only in process variables; defined retention periods; producer authentication and product ownership; corrected analysis §8 (E4).
 5. Producer notified when a review is delayed or times out (E5).
 6. A WCAG 2.2 AA producer interface with plain-language errors (E6, I-02).
@@ -334,7 +334,7 @@ The requirements below come directly from this evaluation. Each is linked to an 
 ## 10. Limitations of this evaluation
 
 - **Legal positions are summarised from official guidance, not legal advice.** The ICO's guidance on automated decision-making is being updated after the Data (Use and Access) Act 2025, so E5 should be re-checked against the final guidance.
-- **The implementation was evaluated from the integration candidate (PR #64)**, not from `main`. If that branch changes before merging, E3–E5 should be re-checked.
+- **The implementation was evaluated on `main` after PR #64** (7 December 2026). If the implementation changes, E3–E5 should be re-checked.
 - **Accessibility (E6) has not been tested.** The verdict is based on the design, not on an audit.
 
 ## References

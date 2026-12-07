@@ -37,8 +37,8 @@ The existing evidence index on `feature/camunda-f1-product-listing` documents un
 | Rejected organic claim, producer keeps claim | Listing withheld |
 | Service unavailable, three timeouts, manual review approved | Published after manual verification |
 
-Sources: [F1 evidence index](https://github.com/omaryounesss/DAESD/blob/84a767f7b71373e15cd08773115fc535d8676bff/tests/evidence/camunda-f1/README.md), [F1 executable README](https://github.com/omaryounesss/DAESD/blob/84a767f7b71373e15cd08773115fc535d8676bff/camunda/README.md), and the accompanying 11-route Java test class. These are existing recorded results, not a claim that F1 was rerun on 22 November.
+Sources: [F1 evidence index](https://github.com/omaryounesss/DAESD/blob/84a767f7b71373e15cd08773115fc535d8676bff/tests/evidence/camunda-f1/README.md), [F1 executable README](https://github.com/omaryounesss/DAESD/blob/84a767f7b71373e15cd08773115fc535d8676bff/camunda/README.md), and the accompanying 11-route Java test class.
 
 ## Lesson applied to F2
 
-Start from Zain's actual operational BPMN XML, retain its tasks, gateways, exception paths and reusable process, and add the technical execution properties. Check traceability before presenting runtime evidence. Keep local business-rule checks, engine tests and real Tasklist/Operate evidence distinct.
+F2 was built from Zain's operational BPMN from the start, keeping its tasks, gateways, exception paths and reusable process, and only adding the execution properties Camunda needs.

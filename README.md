@@ -46,8 +46,7 @@ All processes run on the **UWE Frenchay 2026** Camunda 8 cluster (region `lhr-1`
 | F1 processes and forms | [camunda/f1/README.md](camunda/f1/README.md) |
 | F2 processes and forms | [camunda/f2/README.md](camunda/f2/README.md) |
 | Certification service (needed for organic F1 routes) | [services/certification-service/README.md](services/certification-service/README.md) |
-| Customer ordering (paid orders that reduce stock) | [docs/customer-ordering.md](docs/customer-ordering.md) |
-| Full demonstration, step by step | [docs/task1-demo-guide.md](docs/task1-demo-guide.md) |
+| Customer ordering (paid orders that reduce stock) | [docs/camunda-documentation/customer-ordering.md](docs/camunda-documentation/customer-ordering.md) |
 
 Quick start:
 1. Deploy the F1 and F2 bundles (see the runbooks or `scripts/deploy_f1.py`, `scripts/deploy_f2.py`).
@@ -59,9 +58,9 @@ Quick start:
 | Evidence | Where |
 |---|---|
 | Test plan: every alternative and exception path, with owner and evidence | [tests/test-plan.md](tests/test-plan.md) |
-| Coverage against the brief, with live instance keys | [docs/task1-coverage-checklist.md](docs/task1-coverage-checklist.md) |
+| Execution and test evidence, with live instance keys | [docs/camunda-documentation/evidence-register.md](docs/camunda-documentation/evidence-register.md) |
 | F1 screenshots from UWE Frenchay 2026 | [tests/evidence/camunda-f1/](tests/evidence/camunda-f1/) |
-| Live checks and rehearsal (25 Nov) | [docs/task1-verification-2026-11-25.md](docs/task1-verification-2026-11-25.md) |
+| Live checkout run on the UWE cluster (7 Dec) | [docs/evidence/2026-12-07-f2-checkout.json](docs/evidence/2026-12-07-f2-checkout.json) |
 | Certification service tests (17) | `cd services/certification-service && mvn test` |
 
 ## Models and consistency

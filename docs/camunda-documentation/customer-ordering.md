@@ -12,5 +12,5 @@ Run commands from the repository root. Start the shared worker and local service
 
 Use a fresh cluster or retire the old inventory start subscriptions before deploying the renamed process on an existing cluster. Both process IDs can otherwise receive inventory messages. Finish running legacy instances before retiring the old deployment. Manual cancellation after reservation requires reconciliation against the payment receipt and purchase outbox.
 
-Run `python scripts/verify_ordering_live.py --help` for the rehearsal arguments. It checks a successful purchase, decline, insufficient stock and last-item purchase, including stock levels, payments and notification receipts. November execution evidence predates this handoff.
+Run `python scripts/verify_ordering_live.py --help` for the rehearsal arguments. It checks a successful purchase, decline, insufficient stock and last-item purchase, including stock levels, payments and notification receipts. The 7 December 2026 run passed all four cases; see the [evidence register](evidence-register.md).
 
