@@ -63,4 +63,4 @@ Review version, 24 November 2026. Based on existing recorded checks; preparing t
 | Useful additional confidence | Controlled live notification outage/recovery and future-boundary schedule test | Isolated environment with explicit test data |
 | Before real Task 2 operation | Namespaced certification jobs/invalid-request handling, ownership permissions, payment compensation, real certification and notification channels | Task 2 design/integration |
 
-No new behaviour was added merely to tick a checklist. Unobserved paths remain labelled unobserved. Follow the [merge/submission plan](task1-merge-and-submission-plan.md) and [timed rehearsal](task1-timed-demonstration.md).
+No new behaviour was added merely to tick a checklist. Unobserved paths remain labelled unobserved. See the [timed demonstration](task1-timed-demonstration.md).
