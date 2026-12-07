@@ -1,72 +1,55 @@
-# Test Plan: Alternative and Exception Paths (E4-02)
+# Test Plan and Final Check (E4-02)
 
 Coordinated by Mohamed Hamdy (M5). Backlog item E4-02 (#52).
-Paths come from `docs/selected-functionalities.md` §3–4.
 
-Every path already tested once is **run again by one member on the final version** (after merging into `main`), so the evidence matches what we submit. Each member owns a few final runs.
+Most routes have already been run live by Omar Abdelaaty. Detailed evidence, with instance keys and their limits, is in [`docs/task1-coverage-checklist.md`](../docs/task1-coverage-checklist.md). This plan does two things:
+1. Lists every alternative and exception path in one place, with its evidence.
+2. Gives every member one final check on the **merged `main` version** before the demo, so the evidence matches what we submit.
 
-**Status key:** ✅ passed with evidence · ⏳ to run · ⚠️ not implemented yet
+**Status key:** ✅ evidence exists · ⏳ not yet observed live
 
-## Who does what
+## Functionality 1: Product listing
 
-| Member | Part in testing |
-|---|---|
-| M1 Omar Younes | Final runs of the F1 main paths; checks every tested path appears in the traceability table |
-| M2 Mohamed Alabweh | Final runs of the paths tied to food law (missing allergens, rejected organic claim) |
-| M3 Zaineldin Sharaf | Checks each path follows the operational BPMN; final runs of F2 invalid-update paths |
-| M4 Omar Abdelaaty | Automated F1 tests; F2 live tests; timers, timeout and notification paths |
-| M5 Mohamed Hamdy | Test plan and evidence folder; certification service tests; new F2 tests (restock, duplicate order) |
-
-## Functionality 1: Product listing (process `product-listing-publication`)
-
-| ID | Path | How to trigger | Expected result | Status | Evidence so far | Final run by |
-|---|---|---|---|---|---|---|
-| F1-M | Main path, no organic claim | Valid form, organic unticked | Listing published | ✅ | Omar A.'s screenshots (issues #3–#6); `tests/camunda-f1` | M1 |
-| F1-A1 | Invalid data → correction loop | Price 0 or negative quantity | Correction form appears; resubmission re-validated | ✅ | `tests/camunda-f1`; live screenshots | M1 |
-| F1-A1b | Missing allergen information | Leave allergens empty | Rejected with a reason; not published | ⏳ | | M2 |
-| F1-A2 | No organic claim | Organic unticked | Certification step skipped | ✅ | as F1-M | M1 |
-| F1-V | Organic claim verified | `GB-ORG-05` | Published as "Verified organic" | ✅ | Live run 17 Nov (`LST-20261117122612184`); service tests | M5 |
-| F1-E1a | Claim rejected → remove claim | `GB-ORG-99`, then "remove claim" | Published, not shown as organic | ✅ | `tests/camunda-f1`; Omar A. live run | M2 |
-| F1-E1b | Claim rejected → withhold | `GB-ORG-99`, then "withhold" | Listing withheld | ✅ | `tests/camunda-f1` | M2 |
-| F1-E2 | Service unavailable | `GB-ORG-00` | 3 timeouts (30 s apart), then administrator review | ✅ | Omar A. live run; `CertificationServiceProcessTest` | M5 |
-| F1-E2b | Manual review approves / withholds | Admin decision in Tasklist | Published / withheld | ✅ | `tests/camunda-f1` | M4 |
-| F1-E2c | Manual review overdue | Review left over 24 h | Escalation recorded, review stays open | ✅ | `tests/camunda-f1` (simulated time) | M4 |
-
-## Functionality 2: Inventory and seasonal availability (process `Process_0g8kz9d`)
-
-| ID | Path | How to trigger | Expected result | Status | Evidence so far | Final run by |
-|---|---|---|---|---|---|---|
-| F2-M | Valid stock update | Quantity 20, in season | Saved, product available | ✅ | Omar A.'s live report, 23 Nov | M4 |
-| F2-A1 | Stock reaches zero | Paid orders until quantity 0 | Unavailable; zero-stock notification recorded | ✅ | Omar A.'s live report | M4 |
-| F2-L | Low stock | Quantity 3 (threshold 5) | Low-stock notification recorded | ✅ | Omar A.'s live report | M4 |
-| F2-A2 | Restocked in season | Quantity 0 → 12 within season | Available again | ⏳ | | M5 |
-| F2-A3 | Restocked out of season | Quantity > 0, outside season dates | Stays unavailable | ✅ | Omar A.'s live report | M3 |
-| F2-A4 | Season start/end timer | Timer reaches season date | Availability recalculated | ⏳ | Not demonstrated yet (E2-05) | M4 |
-| F2-E1 | Invalid update | Quantity −1, or end date before start | Correction requested; waits for corrected update | ✅ | Omar A.'s live report | M3 |
-| F2-E1b | 3 invalid attempts → admin review | Three invalid submissions | Administrator review task in Tasklist | ✅ | Omar A.'s live report | M3 |
-| F2-E1c | Review timeout | Review left over 48 h | Timeout path followed | ⏳ | Not demonstrated yet | M4 |
-| F2-E2 | Notification fails | Simulate failed delivery | Failure recorded | ⚠️ | Notifications recorded, not sent (E2-06) | M4 |
-| F2-D | Duplicate paid order | Same order ID sent twice | Stock deducted only once | ⏳ | | M5 |
-
-## Certification service (`services/certification-service`)
-
-| ID | Test | Status | Evidence | Owner |
+| ID | Path | Evidence (instance key) | Status | Final check by |
 |---|---|---|---|---|
-| S-1 | Answer rules for every code (13 unit tests) | ✅ | `mvn test` | M5 |
-| S-2 | Service answers the real F1 process (4 tests) | ✅ | `mvn test` | M5 |
-| S-3 | Live on UWE Frenchay 2026 | ✅ | Run 17 Nov; review on PR #62 | M5 |
+| F1-M | Valid, non-organic → published | Integration tests; screenshot F1-1 | ✅ | M1 Omar Younes |
+| F1-A1 | Invalid details → correction → revalidated | Version-3 native run; screenshot F1-2 | ✅ (older version) | M1 Omar Younes |
+| F1-V | Organic verified (`GB-ORG-05`) | 2251799869051645; M5 run `LST-20261117122612184` | ✅ | M5 Mohamed Hamdy |
+| F1-E1a | Rejected claim → remove claim | 2251799869052466 | ✅ | M2 Mohamed Alabweh |
+| F1-E1b | Rejected claim → withhold | 4503599682374083 | ✅ | M2 Mohamed Alabweh |
+| F1-E2a | Service down → 3 timeouts → admin approves | 4503599682374333 | ✅ | M5 Mohamed Hamdy |
+| F1-E2b | Service down → 3 timeouts → admin rejects | 6755399496057319 | ✅ | M5 Mohamed Hamdy |
+| F1-E2c | Admin review overdue (24 h escalation) | Configured; not observed live | ⏳ | M4 Omar Abdelaaty |
+
+## Functionality 2: Inventory and seasonal availability
+
+| ID | Path | Evidence (instance key) | Status | Final check by |
+|---|---|---|---|---|
+| F2-E1 | Invalid update → correction | 2251799869042170 | ✅ | M3 Zaineldin Sharaf |
+| F2-E1b | 3 invalid attempts → admin allows correction | 4503599682365771 | ✅ | M3 Zaineldin Sharaf |
+| F2-E1r | Admin rejects | 2251799869049739 | ✅ | M3 Zaineldin Sharaf |
+| F2-A1 | Zero stock → unavailable + notification | 6755399496049633 | ✅ | M4 Omar Abdelaaty |
+| F2-A3 | Outside season / seasonal catch-up | F2 register, 24 Nov | ✅ | M4 Omar Abdelaaty |
+| F2-D | Duplicate paid order → deducted once | 2251799869046749 / 2251799869046908 | ✅ | M5 Mohamed Hamdy |
+| F2-T | 48 h review timeout (5-second test copy) | 6755399496053687 | ✅ (test copy) | M4 Omar Abdelaaty |
+| F2-N | Low-stock notification received | F1 2251799869051645 → F2 6755399496056666 | ✅ | M5 Mohamed Hamdy |
+
+## Certification service
+
+| ID | Test | Evidence | Status | Owner |
+|---|---|---|---|---|
+| S-1 | Answer rules (13 unit tests) | `mvn test` | ✅ | M5 |
+| S-2 | Service answers the real F1 process (4 tests) | `mvn test` | ✅ | M5 |
+| S-3 | Live on UWE Frenchay 2026 | Run 17 Nov; PR #62 review | ✅ | M5 |
 
 ## Checks across the models
 
-| ID | Check | Status | Owner |
-|---|---|---|---|
-| C-1 | Every tested path exists in the operational BPMN | ⏳ | M3 |
-| C-2 | Every tested path is listed in the traceability table | ⏳ | M1 |
-| C-3 | Paths tied to legal points (allergens, organic claims) are noted for the LESP evaluation | ⏳ | M2 |
+| ID | Check | Owner |
+|---|---|---|
+| C-1 | Every path above exists in the operational BPMN | M3 Zaineldin Sharaf |
+| C-2 | Every path above is in the traceability table | M1 Omar Younes |
+| C-3 | Food-law paths (allergens, organic claims) are covered in the LESP evaluation | M2 Mohamed Alabweh |
 
-## How to record evidence
+## Final check: how to record it
 
-For every live run, save into `tests/evidence/`:
-1. An Operate screenshot of the instance path, named by test ID (`F2-A2-operate.png`)
-2. Worker or service log lines, where relevant
-3. The process instance key, added to the Evidence column above
+After merging into `main`, each owner reruns their rows once, or confirms the recorded instance in Operate, and adds a screenshot to `tests/evidence/` named by row ID (for example `F2-D-operate.png`).
