@@ -9,7 +9,7 @@ import worker
 import connect_f2
 
 def main():
-    credentials=Path.home()/'Downloads/daesd-omar-f2-worker-springboot.properties'
+    credentials=connect_f2.credentials_path()
     connect_f2.load_credentials(credentials)
     worker.os.environ.setdefault('CAMUNDA_REST_ADDRESS',connect_f2.ENDPOINT)
     base=worker.setting('CAMUNDA_REST_ADDRESS','ZEEBE_REST_ADDRESS').rstrip('/').removesuffix('/v2')

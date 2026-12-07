@@ -2,7 +2,7 @@
 
 Coordinated by Mohamed Hamdy (M5). Backlog item E4-02 (#52).
 
-Most routes have already been run live by Omar Abdelaaty. Detailed evidence, with instance keys and their limits, is in [`docs/task1-coverage-checklist.md`](../docs/task1-coverage-checklist.md). This plan does two things:
+Most routes have already been run live by Omar Abdelaaty. Detailed evidence, with instance keys and their limits, is in the [evidence register](../docs/camunda-documentation/evidence-register.md). This plan does two things:
 1. Lists every alternative and exception path in one place, with its evidence.
 2. Gives every member one final check on the **merged `main` version** before the demo, so the evidence matches what we submit.
 
