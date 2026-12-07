@@ -1,13 +1,13 @@
-# Task 1 demonstration and handover
+# Task 1 demonstration
 
 Prepared 24 November 2026. This is a rehearsal guide, not a new test result or group sign-off. Deadline: before 14:00 UK time, 10 December 2026. Use the group repository, live demonstration and individual Q&A; a separate report/video is not required by the supplied brief.
 
 ## Start here
 
 1. Confirm the UWE Frenchay 2026 environment is Healthy in Camunda Hub. A paused/resuming cluster cannot establish that a worker is connected.
-2. Keep the existing shared inventory worker running with its existing database. If it has stopped, run `services/inventory-service/start-f2.cmd` from the checkout. It reads the existing credentials file in Downloads; do not put credentials in Git or screenshots. It starts the separate local notification simulation if necessary.
+2. Keep the existing shared inventory worker running with its existing database. If it has stopped, run `services/inventory-service/start-f2.cmd` from the checkout. It reads the existing credentials file in Downloads; do not put credentials in Git or screenshots. It starts the separate local notification and payment simulations if necessary.
 3. Confirm Mohamed's certification service is running against this same cluster. Its console starting is insufficient: use the verified-organic scenario below to observe a request and result. The existing Java source and registry rules are included under `services/certification-service`; no new worker should compete with his running worker.
-4. Deploy the connected F1 bundle (two processes and six forms) and F2 bundle (two processes and three forms) together within each functionality. F2 uses deployment-bound forms: do not deploy its main BPMN on its own. Do not redeploy old fixed-date F2 files. Existing instances retain their version.
+4. Deploy the connected F1 bundle (two processes and six forms) and complete F2/checkout bundle (three processes and six forms; `python scripts/deploy_ordering.py`) together within each functionality. F2 uses deployment-bound forms: do not deploy its main BPMN on its own. Do not redeploy old fixed-date F2 files. Existing instances retain their version.
 5. Use Tasklist for producer/admin forms and Operate for token history, variables, completion and incidents. API message acceptance alone is not proof of completion.
 
 ## Main demonstration
@@ -41,7 +41,7 @@ If the token stays at Request certification verification, the request worker is 
 
 F2's live register records 11 completed version-2 instances, native correction/admin branches, seasonal catch-up, zero stock and a duplicate business order. The 48-hour review timeout was exercised using an isolated five-second test-only clone; the assessed BPMN remains PT48H. Do not describe that as waiting 48 hours in production.
 
-Insufficient stock currently raises an incident and preserves non-negative stock. It does not refund a payment or emit the ordinary zero-stock notification. The payment provider is a simulated integration boundary. Notifications are local HTTP simulation receipts, not emails/SMS. This classroom implementation does not enforce producer product ownership or offer production high availability.
+The checkout rejects insufficient stock before deduction; direct paid-order messages exceeding unreserved stock can still raise an incident. Neither path permits negative stock. The [7 December rehearsal](../evidence/2026-12-07-f2-checkout.json) records successful, declined, insufficient-stock and last-item scenarios. The payment provider is a simulated integration boundary. Notifications are local HTTP simulation receipts, not emails/SMS. This classroom implementation does not enforce producer product ownership or offer production high availability.
 
 ## Repeatable local checks
 
@@ -72,9 +72,9 @@ Offline mode requires dependencies already cached. The full embedded process tes
 
 ## Legal, ethical, social and professional considerations
 
-The complete [LESP review document](lesp-evaluation.md) explains the legal sources, implementation choices, stakeholder impacts, authorship/evidence responsibilities and Task 2 actions. For the demonstration, explain the link between each safeguard and the harm it reduces: accurate claims, protected information, usable corrections, fair outage handling and auditable decisions. Distinguish existing safeguards from future work and simulated outcomes from real certification or delivery.
+The complete [LESP review document](../lesp-evaluation.md) explains the legal sources, implementation choices, stakeholder impacts, authorship/evidence responsibilities and Task 2 actions. For the demonstration, explain the link between each safeguard and the harm it reduces: accurate claims, protected information, usable corrections, fair outage handling and auditable decisions. Distinguish existing safeguards from future work and simulated outcomes from real certification or delivery.
 
 ## Group-only completion
 
-Confirm selected functionalities with the module team, approve model consistency and the review branch, agree merge order, sign the contribution matrix individually, confirm the live demo arrangement and rehearse each member's Q&A. These are not completed by preparing this document.
+Confirm selected functionalities with the module team, confirm final model consistency, sign the contribution matrix individually, confirm the live demo arrangement and rehearse each member's Q&A. These are not completed by preparing this document.
 
