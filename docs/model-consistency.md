@@ -5,21 +5,20 @@
 | **Project** | Online Food Marketplace – UFCFTR-30-3, Assessment Task 1 |
 | **Use case** | Use Case 1 – Producer Product Listing and Inventory Management |
 | **Backlog item** | Sprint 3: *Model consistency and Task 2 readiness* (lead: Omar Younes, M1; all members) |
-| **Checked** | 30 November 2026, against `main` and the integration candidate `review/task1-integration-evidence-20261124` (PR #64) |
+| **Checked** | 30 November 2026, against `main` and the integration candidate `review/task1-integration-evidence-20261124` (PR #64); re-checked on `main` on 7 December 2026, after PR #64 and the M3 Sprint 3 changes |
 | **Related** | [traceability.md](traceability.md) · [lesp-evaluation.md](lesp-evaluation.md) · [case-study-analysis.md](case-study-analysis.md) · [selected-functionalities.md](selected-functionalities.md) |
 
 ---
 
 ## 1. Summary
 
-**The chain from stakeholder goals to execution holds.** Every i\* actor appears as a BPMN pool or lane. Each Use Case 1 SR goal is a strategic sub-process, each strategic sub-process is expanded by one operational model, and each operational model has an executable process that keeps its gateways and business rules. In the integration candidate, F1 and F2 share one catalogue and both use Tasklist forms for the producer.
+**The chain from stakeholder goals to execution holds.** Every i\* actor appears as a BPMN pool or lane. Each Use Case 1 SR goal is a strategic sub-process, each strategic sub-process is expanded by one operational model, and each operational model has an executable process that keeps its gateways and business rules. On `main`, F1 and F2 share one catalogue and both use Tasklist forms for the producer.
 
-**What still breaks the chain:**
+**What still needs attention:**
 
-1. The revised checkout and inventory handoff passed automated tests. A native run of this revision on the UWE cluster remains outstanding.
-2. **`traceability.md` and `README.md` are corrupted** on the integration branch: 49 arrows and the separators were lost in an encoding conversion.
-3. **Two consistency reviews and two LESP documents** exist on the integration branch.
-4. **None of the implementation is on `main` yet.**
+1. **The certification flow labels differ** between the F1 operational model (*Certification check request* / *Certification result*) and the strategic model (*Certification verification request* / *result*) (I-08).
+2. **The i\* README row** for *Request manual review* still says "Administrator lane" (I-12).
+3. **Member names** are written in more than one form across documents (I-13).
 
 Everything else is either documented or a small naming fix. Section 4 lists every issue with an owner. Section 5 sets out what Task 2 can reuse.
 
@@ -28,7 +27,7 @@ Everything else is either documented or a small naming fix. Section 4 lists ever
 1. **Model elements were extracted automatically.** Every element name, gateway condition, message, timer, form, job type and called process was pulled from every `.bpmn` file, and both piStar models (`sd-model.txt`, `sr-model.txt`) were read.
 2. **Each level was compared with the one above it:** i\* SD/SR → strategic BPMN → operational BPMN → executable BPMN → implementation (workers and services) → test evidence.
 3. **Each result was checked against [traceability.md](traceability.md).** A difference counts as consistent (◐) only if it is documented there.
-4. **The integration candidate's Python tests were run:** 55 passed. The embedded Java route tests were not run for this review. The revised candidate passed 53 Python tests plus the embedded routes and BPMN validation in [GitHub Actions](https://github.com/omaryounesss/DAESD/actions/runs/47720210244).
+4. **The tests were run:** 53 Python tests pass on `main`; the F1 and F2 process routes, BPMN validation and certification-service tests run in [GitHub Actions](https://github.com/omaryounesss/DAESD/actions/runs/47720210244). Live runs on the UWE cluster are listed in the [evidence register](camunda-documentation/evidence-register.md).
 
 This review builds on, and replaces, the 24 November review on the integration branch (`task1-model-consistency-review.md`). Its decisions C1–C3 (native forms, message-based seasons, lane grouping) are adopted below as documented refinements.
 
@@ -43,11 +42,11 @@ This review builds on, and replaces, the 24 November review on the integration b
 | C3 | Each strategic sub-process is expanded by an operational model | ✔ | `product-listing.bpmn` and `inventory-seasonal-availability.bpmn` |
 | C4 | SR tasks appear as operational activities | ◐ | All 12 Platform SR tasks map to an operational element or, for *Update availability automatically*, to the F2 process as a whole. Two renames are documented in traceability.md (*Request manual review* → *Manually review certification*; *Check with certification service* → *Request certification verification*). |
 | C5 | Business rules become gateways at operational and executable level | ✔ | BR-01 *Product details valid?*; BR-02 *Certification verified?*; BR-03 *Retry attempts remaining?*, *Correction attempts exceeded?*; BR-04 *Stock at zero?*; BR-05 *Within season?* |
-| C6 | F2 executable keeps the operational names | ✔ | The lane is *Marketplace Platform* and the event is *Order paid – reduce stock*. Producer forms and message-triggered seasonal updates remain documented refinements. |
+| C6 | F2 executable keeps the operational names | ✔ | The lane is *Marketplace Platform* and the event is *Order paid – reduce stock*. Producer forms and message-triggered seasonal updates remain documented refinements. The five F2 message-flow labels were copied into the executable on 7 December, so both levels use the same names. |
 | C7 | F1 executable keeps the operational names | ◐ | All tasks, sub-processes and gateways kept; three producer message events became forms (*Submit product details*, *Submit corrected product details*, *Decide on rejected organic claim*), documented in traceability.md |
-| C8 | Strategic message flows reappear in the operational models | ✔ | Certification flows renamed in the strategic model to *Certification verification request* / *result*, matching F1 (I-08) |
+| C8 | Strategic message flows reappear in the operational models | ✘ | Strategic: *Certification verification request* / *Certification verification result*. F1 operational (relabelled 7 December): *Certification check request* / *Certification result*. One side must change (I-08). |
 | C8b | Every operational message flow has a strategic counterpart | ✔ | Sprint 3: strategic flows *Listing outcome and corrections*, *Stock update correction request* and *Stock alerts* added (I-05, I-14) |
-| C9 | Operational message flows can be traced to strategic flows | ◐ | Strategic: 19 of 19 labelled. Operational flows are mostly unlabelled (F1: 2 of 10, F2: 0 of 8) but are identified by their named send tasks and message events, a valid BPMN convention. Labels on the flows that carry a strategic name would make the trace explicit (I-07). |
+| C9 | Operational message flows can be traced to strategic flows | ✔ | Sprint 3: the operational flows with a strategic counterpart are labelled with the strategic name (F1: *Product details*, certification flows; F2: *Stock and season update*, *Stock alerts*, *Order paid*). The rest are identified by their named send tasks and message events (I-07). |
 | C10 | Data stores match | ◐ | *Product catalogue* and *Traceability records* at every level (capitalisation differs). F1 adds *Certification Records* as an operational refinement. |
 | C11 | The paid-order trigger has the same source at every level | ◐ | The operational Payment Provider pool abstracts the ordering and payment steps. In the executable, checkout captures simulated payment and queues `f2-order-paid` for inventory. See traceability §7, row 2.5. |
 | C12 | Notifications use the same channel | ◐ | F2 alerts go to the Notification Service at every level (now a separate simulated receiver with a durable outbox). F1 notifies the producer directly; the reason is given in traceability.md §7 row 2.3 (I-05). |
@@ -56,35 +55,38 @@ This review builds on, and replaces, the 24 November review on the integration b
 | C15 | Producers interact the same way in both functionalities | ✔ | Both use Tasklist forms (F1: `product-listing-form`, `product-correction-form`, `rejected-organic-claim-form`; F2: `f2-stock-update`, `f2-stock-correction`). |
 | C16 | Analysis business rules are implemented | ◐ | BR-12 (record each notification outcome; follow up failures): notifications go through a durable outbox that records and retries delivery. No failure path is modelled; treated as a Task 2 enhancement (I-10). |
 | C17 | The strategic model is non-executable | ✔ | Sprint 3: all three processes non-executable (I-11) |
-| C18 | Supporting documents agree with each other | ✘ | i\* README maps *Request manual review* to the "Administrator lane" (I-12). Two consistency reviews and two LESP documents exist (I-19). `f1-f2-integration.md` still says no live test was performed and refers to an `INSTALL.ps1` that is not in the repository (I-17). |
-| C19 | The repository shows the implementation | ✘ | `camunda/`, `services/` and `tests/` exist only on the integration branch, not on `main` (I-04) |
+| C18 | Supporting documents agree with each other | ◐ | One consistency review, one LESP evaluation and one evidence register; superseded and internal planning documents removed (I-17, I-19). Open: i\* README row (I-12). |
+| C19 | The repository shows the implementation | ✔ | PR #64 merged into `main` on 7 December 2026 with full history: `camunda/f1`, `camunda/f2`, `services/` and 30 test files (I-04) |
 | C20 | Names and conventions are consistent | ◐ | F2 uses `inventory-seasonal-availability`. Member naming differences remain open under I-13. |
-| C21 | One executable definition per process | ✔ | The integration candidate has one horizontal checkout (`customer-ordering`) and one canonical set of producer forms in `camunda/f2/forms/`. |
-| C22 | Documents are readable | ✘ | `traceability.md`: 49 arrows replaced by an invisible control character and 4 separators corrupted. `README.md`: 8 lines of garbled characters (I-15) |
+| C21 | One executable definition per process | ✔ | `main` has one horizontal checkout (`customer-ordering`) and one canonical set of producer forms in `camunda/f2/forms/`. |
+| C22 | Documents are readable and links resolve | ✔ | Encoding damage repaired in seven documents and every internal link checked (I-15, I-20) |
 
 ## 4. Issues and fixes
 
 | ID | Severity | Issue | Fix | Owner | Status |
 |---|---|---|---|---|---|
-| I-15 | **High** | `traceability.md` and `README.md` corrupted on the integration branch (C22) | Replace with the repaired UTF-8 versions; check both on GitHub after pushing | M1, M5 | Repaired files supplied |
-| I-04 | **High** | Implementation and evidence not on `main` | Follow the integration branch's merge plan: PR #64 → F2 feature → `main`; re-check every link afterwards | M5 with all | Open |
-| I-16 | **High** | Ordering demonstration duplicates F2 inventory logic, in two files with one process ID | Keep one file. Better: the ordering process sends `f2-order-paid` to the existing F2 process instead of copying it. Do not call it "F2": it is a Use Case 2 test harness. | M4 | Fixed in PR #64 (`ee8298c`) |
-| I-19 | Medium | Two consistency reviews and two LESP documents | Keep one of each. This document and `lesp-evaluation.md` absorb the 24 November versions; remove those once their authors agree | M1, M2, authors | Open |
-| I-17 | Medium | Stale evidence documents (old install steps, personal Windows paths, superseded test counts) | Mark superseded documents clearly or move them to `docs/evidence/`; remove personal paths | M5 | Open |
-| I-18 | Low | Lane renamed *Marketplace operations*; hyphen instead of en dash in *Order paid – reduce stock* | Restore the operational names exactly | M4 | Fixed in PR #64 (`ee8298c`) |
-| I-07 | Low | Operational message flows carry no labels | Optional: label only the flows that have a strategic counterpart (*Product details*, *Stock and season update*, *Stock alerts*, *Order paid*). The named send tasks and events already identify the rest. | M3 | Optional |
-| I-09 | Low | F2 process ID `Process_0g8kz9d` | Use a meaningful ID such as `inventory-seasonal-availability` | M4 | Fixed in PR #64 (`ee8298c`) |
+| I-08 | Low | F1 certification flow labels (*Certification check request* / *Certification result*) differ from the strategic labels (*Certification verification request* / *result*) | Relabel the two F1 flows to the strategic names, or revert the two strategic labels; then update traceability row 1.5 | M3 or M1 | Open |
 | I-12 | Low | i\* README contradicts traceability row 1.7 | Change the row to "inside *Manage product listings*; Administrator user tasks in the operational model" | M2 | Open |
 | I-13 | Low | Member names written differently across documents | One form of each name everywhere | M5 | Open |
 | I-10 | Low | No modelled failure path for notifications | The outbox covers BR-12 in the implementation; a modelled failure path is a Task 2 enhancement | M3, M4 | Deferred to Task 2 |
 | I-01 | — | F1 and F2 did not share a catalogue | Shared worker and `f1-publish-product` | M4 | **Fixed** (PR #64) |
 | I-02 | — | F1 and F2 used different producer channels | Both use Tasklist forms | M4 | **Fixed** (PR #64) |
+| I-09 | — | F2 process ID `Process_0g8kz9d` | Use a meaningful ID such as `inventory-seasonal-availability` | M4 | **Fixed** (PR #64) |
+| I-18 | — | Lane renamed *Marketplace operations*; hyphen instead of en dash in *Order paid – reduce stock* | Restore the operational names exactly | M4 | **Fixed** (PR #64) |
+| I-16 | — | Ordering demonstration duplicates F2 inventory logic, in two files with one process ID | Keep one file. Better: the ordering process sends `f2-order-paid` to the existing F2 process instead of copying it. Do not call it "F2": it is a Use Case 2 test harness. | M4 | **Fixed** (PR #64) |
 | I-11 | — | Strategic process marked executable | Executable switched off | M1 | **Fixed** |
 | I-14 | — | No strategic flow back to the Producer | Two producer flows added to the strategic model | M1 | **Fixed** |
-| I-08 | — | Certification flow names differed between strategic and F1 | Strategic labels renamed to *Certification verification request* / *Certification verification result* | M1 | **Fixed** |
 | I-03 | — | Seasons are modelled as timers but executed as scheduler messages | Documented as an executable refinement (traceability.md §7, row 2.4) | M3, M4 | **Documented** |
 | I-06 | — | Operational F2 shows the paid-order confirmation coming from the Payment Provider | Simplification explained in traceability.md §7, row 2.5 | M1, M3 | **Documented** |
 | I-05 | — | F1 notifies the producer directly; F2 uses the Notification Service | Strategic flow added; the difference is explained in traceability.md §7, row 2.3 | M1, M3 | **Documented** |
+| I-19 | — | Two consistency reviews and two LESP documents | 24 November versions removed; every link points to `model-consistency.md` and `lesp-evaluation.md` | M1 | **Fixed** |
+| I-04 | — | Implementation and evidence not on `main` | PR #64 merged with a merge commit, so every author's history is kept | M4, M5 | **Fixed** |
+| I-15 | — | Encoding damage in traceability.md, README.md and five other documents | Repaired from the clean originals in Git history | M1 | **Fixed** |
+| I-07 | — | Operational message flows carried no labels | Flows with a strategic counterpart labelled with the strategic name (7 December) | M3 | **Fixed** |
+| I-21 | — | F2 operational PNG named `inventory-seasonal-availability.bpmn (1).png` | Renamed to `inventory-seasonal-availability.png` | M1 | **Fixed** |
+| I-22 | — | Launch scripts hard-coded one member's credentials file location | Scripts read `DAESD_CAMUNDA_CREDENTIALS`, falling back to the previous default; 53 Python tests still pass | M1, M4 | **Fixed** |
+| I-20 | — | Moving documents into `docs/camunda-documentation/` broke links | Every internal link updated and checked | M1 | **Fixed** |
+| I-17 | — | Stale evidence and internal planning documents | Removed; their evidence is kept in one [evidence register](camunda-documentation/evidence-register.md) and in Git history | M1, M4 | **Fixed** |
 
 ## 5. Task 2 readiness
 
@@ -111,10 +113,9 @@ This review builds on, and replaces, the 24 November review on the integration b
 
 ### 5.3 What Task 2 needs first
 
-1. **Native checkout rehearsal:** follow one captured payment into F2 in Operate, then verify the stock change and producer notification receipt. Rehearse a decline and a last-item purchase as well.
-2. **A hosted catalogue service:** the shared SQLite file works for one worker on one machine; Task 2 needs a service with authenticated, per-producer access.
-3. **A producer interface** that replaces Tasklist forms while keeping the same form fields and process variables.
-4. **Real notification delivery** behind the existing outbox, with a modelled failure path (I-10).
+1. **A hosted catalogue service:** the shared SQLite file works for one worker on one machine; Task 2 needs a service with authenticated, per-producer access.
+2. **A producer interface** that replaces Tasklist forms while keeping the same form fields and process variables.
+3. **Real notification delivery** behind the existing outbox, with a modelled failure path (I-10).
 
 ## 6. Keeping this current
 

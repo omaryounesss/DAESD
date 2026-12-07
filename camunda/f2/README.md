@@ -12,7 +12,7 @@ python scripts/deploy_ordering.py
 
 This deploys three BPMNs and six forms together. Before deploying to an existing cluster, confirm that no obsolete inventory process IDs retain competing start subscriptions; see the [checkout guide](../../docs/camunda-documentation/customer-ordering.md). The inventory-only deployment script remains available for isolated inventory testing.
 
-Start or restart the shared worker using `services/inventory-service/start-f2.cmd`. Stop any competing worker first. The launcher reads existing local credentials, starts the simulated notification and payment services as needed (ports 8765 and 8766), and uses the persistent catalogue. Startup does not seed or reset products. Use one worker per catalogue.
+Start or restart the shared worker using `services/inventory-service/start-f2.cmd`. Stop any competing worker first. The launcher reads the credentials file named by `DAESD_CAMUNDA_CREDENTIALS` (otherwise the default file in your Downloads folder), starts the simulated notification and payment services as needed (ports 8765 and 8766), and uses the persistent catalogue. Startup does not seed or reset products. Use one worker per catalogue.
 
 ## Producer and administrator
 
@@ -49,13 +49,11 @@ Customer checkout reserves units before capture and queues a paid-order message.
 
 ## Verification and sources
 
-- `python -m unittest discover -s tests -p 'test_*.py'`: 45 passed in the 24 November historical run; includes stale seasonal messages, queue/execute separation, restart/retry intent, notification lost-response deduplication, deployment bundle and lane/layout contracts.
+- `python -m unittest discover -s tests -p 'test_*.py'`: 53 passed on 7 December; covers stale seasonal messages, queue/execute separation, restart/retry intent, notification lost-response deduplication, deployment bundle and lane/layout contracts.
 - From `tests/camunda-f2`: `mvn -o -Dtest=ModelValidationTest test`: parser/schema validation passed.
-- Embedded engine execution requires loopback sockets. See GitHub Actions for current results; embedded tests do not establish native Tasklist rendering.
-- [Live version-2 evidence](../../docs/camunda-documentation/f2-tasklist-live-validation-2026-11-24.md)
+- All suites run in CI on every push (`.github/workflows/task1-verification.yml`).
+- [Evidence register](../../docs/camunda-documentation/evidence-register.md)
 - [Executable mapping](../../docs/camunda-documentation/f2-tasklist-refinement.md)
 - [7 December checkout rehearsal](../../docs/evidence/2026-12-07-f2-checkout.json): four completed scenarios, with payment and low/zero-stock receipts.
 - Rebuild execution files using `python scripts/build_f2.py`.
-
-The group must review model consistency and acknowledge AI assistance with executable implementation, supporting code, forms and tests under the assessment brief. Final group artefact authorship, contribution signatures and presentation understanding cannot be supplied by automation.
 

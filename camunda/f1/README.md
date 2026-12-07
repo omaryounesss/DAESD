@@ -1,4 +1,4 @@
-> Integrated F1 resources are under `camunda/f1/processes` and `camunda/f1/forms`. See [Task 1 demo guide](../../docs/camunda-documentation/task1-demo-guide.md) for the combined F1/F2 setup. Historical test results below are not a new run.
+> Integrated F1 resources are under `camunda/f1/processes` and `camunda/f1/forms`. The shared inventory worker is started from the [F2 runbook](../f2/README.md). The test results below were recorded on 15 November 2026.
 
 # Camunda 8 Processes and Forms
 
@@ -10,7 +10,7 @@ camunda/f1/
   forms/      Six Camunda Forms
 ```
 
-Both processes refine Zain's operational models (`models/operational-bpmn/functionality-1/`). The connected publication task additionally uses the shared `f1-publish-product` worker to persist the catalogue before successful-publication notification. The shared inventory worker must be running. Design notes and the inherited certification contract: [docs/camunda-variables.md](../../docs/camunda-documentation/camunda-variables.md). Current persistence, evidence limits and setup: [combined guide](../../docs/camunda-documentation/task1-demo-guide.md).
+Both processes refine Zain's operational models (`models/operational-bpmn/functionality-1/`). The connected publication task additionally uses the shared `f1-publish-product` worker to persist the catalogue before successful-publication notification. The shared inventory worker must be running. Design notes and the inherited certification contract: [docs/camunda-variables.md](../../docs/camunda-documentation/camunda-variables.md). Current evidence and its limits: [evidence register](../../docs/camunda-documentation/evidence-register.md).
 
 ## Deploying to Camunda 8 SaaS (Web Modeler)
 
@@ -31,7 +31,7 @@ Useful for testing without the university environment. Camunda 8 Run includes it
 3. Deploy through the REST API (login `demo` / `demo`):
    ```
    curl -u demo:demo -X POST http://localhost:8080/v2/deployments \
-     -F resources=@camunda/f1/forms/product-listing.form  (. one -F per form) \
+     -F resources=@camunda/f1/forms/product-listing.form  (… one -F per form) \
      -F resources=@camunda/f1/processes/record-product-traceability.bpmn \
      -F resources=@camunda/f1/processes/product-listing-publication.bpmn
    ```

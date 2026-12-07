@@ -23,7 +23,7 @@ def deployment_body():
     return boundary,bytes(body)
 
 def main():
-    connect_f2.load_credentials(Path.home()/'Downloads/daesd-omar-f2-worker-springboot.properties')
+    connect_f2.load_credentials(connect_f2.credentials_path())
     worker.os.environ.setdefault('CAMUNDA_REST_ADDRESS',connect_f2.ENDPOINT)
     base=worker.setting('CAMUNDA_REST_ADDRESS','ZEEBE_REST_ADDRESS').rstrip('/').removesuffix('/v2')
     if base!=connect_f2.ENDPOINT:raise ValueError('Unexpected target cluster')

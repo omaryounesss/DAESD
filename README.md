@@ -34,7 +34,7 @@ Full role breakdown: [docs/roles.md](docs/roles.md)
 | `services/certification-service/` | Simulated organic-certification service (Java job worker) |
 | `services/inventory-service/` | Shared inventory worker, season scheduler and notification service (Python) |
 | `tests/` | Test plan, automated tests and screenshot evidence |
-| `docs/` | Analysis, scope, traceability, model consistency, LESP evaluation, demo guide, meetings, contribution matrix |
+| `docs/` | Analysis, scope, traceability, model consistency, LESP evaluation, Camunda documentation and evidence, meetings, contribution matrix |
 | `scripts/` | Build and deployment helpers |
 
 ## Running the artefacts
@@ -46,8 +46,7 @@ All processes run on the **UWE Frenchay 2026** Camunda 8 cluster (region `lhr-1`
 | F1 processes and forms | [camunda/f1/README.md](camunda/f1/README.md) |
 | F2 processes and forms | [camunda/f2/README.md](camunda/f2/README.md) |
 | Certification service (needed for organic F1 routes) | [services/certification-service/README.md](services/certification-service/README.md) |
-| Customer ordering (paid orders that reduce stock) | [docs/customer-ordering.md](docs/camunda-documentation/customer-ordering.md) |
-| Full demonstration, step by step | [docs/task1-demo-guide.md](docs/camunda-documentation/task1-demo-guide.md) |
+| Customer ordering (paid orders that reduce stock) | [docs/camunda-documentation/customer-ordering.md](docs/camunda-documentation/customer-ordering.md) |
 
 Quick start:
 1. Deploy the F1 and F2 bundles (see the runbooks or `scripts/deploy_f1.py`, `scripts/deploy_ordering.py`).
@@ -59,9 +58,8 @@ Quick start:
 | Evidence | Where |
 |---|---|
 | Test plan: every alternative and exception path, with owner and evidence | [tests/test-plan.md](tests/test-plan.md) |
-| Coverage against the brief, with live instance keys | [docs/task1-coverage-checklist.md](docs/camunda-documentation/task1-coverage-checklist.md) |
+| Execution and test evidence, with live instance keys | [docs/camunda-documentation/evidence-register.md](docs/camunda-documentation/evidence-register.md) |
 | F1 screenshots from UWE Frenchay 2026 | [tests/evidence/camunda-f1/](tests/evidence/camunda-f1/) |
-| Live checks and rehearsal (25 Nov) | [docs/task1-verification-2026-11-25.md](docs/camunda-documentation/task1-verification-2026-11-25.md) |
 | [Checkout rehearsal (7 Dec)](docs/evidence/2026-12-07-f2-checkout.json) | Four completed scenarios, simulated payment and notification receipts |
 | Certification service tests (17) | `cd services/certification-service && mvn test` |
 
@@ -91,4 +89,4 @@ Quick start:
 
 ## Contribution
 
-The [contribution matrix template](docs/contribution-matrix-template.docx) and [contribution proposal](docs/task1-contribution-proposal.md) support the final group agreement. Each member must confirm their contribution and sign the final matrix before submission.
+The [contribution matrix template](docs/contribution-matrix-template.docx) supports the final group agreement. Each member must confirm their contribution and sign the final matrix before submission.
