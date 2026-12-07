@@ -125,4 +125,8 @@ Suggested demo references, so each result can be triggered on demand:
 
 `tests/camunda-f1/src/test/java/uk/ac/uwe/daesd/ProductListingProcessTest.java` plays exactly this role, so it can be used as a reference implementation.
 
+## F2 process IDs and worker job types
 
+Start the producer stock form through `inventory-seasonal-availability`. Customer checkout starts through `customer-ordering`. After payment capture, checkout queues the `f2-order-paid` message with `productId`, `orderId` and `purchasedQuantity`. Inventory consumes the reservation, deducts stock once per order ID and checks availability.
+
+Name each F2 worker job type `f2-<action>`, using lowercase words separated by hyphens. The BPMN task definition and the worker activation must use the same string. For example, `f2-reduce-stock` performs the deduction and `f2-notify-zero` queues the out-of-stock notification. Message names such as `f2-season-end` identify process triggers. The worker publishes that boundary after the product's inclusive season end date.
