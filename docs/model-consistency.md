@@ -14,11 +14,7 @@
 
 **The chain from stakeholder goals to execution holds.** Every i\* actor appears as a BPMN pool or lane. Each Use Case 1 SR goal is a strategic sub-process, each strategic sub-process is expanded by one operational model, and each operational model has an executable process that keeps its gateways and business rules. On `main`, F1 and F2 share one catalogue and both use Tasklist forms for the producer.
 
-**What still needs attention:**
-
-1. **Three F1 operational flow labels** differ from the strategic and executable models, which already agree with each other (I-08).
-2. **The i\* README row** for *Request manual review* still says "Administrator lane" (I-12).
-3. **Member names** are written in more than one form across documents (I-13).
+**What still needs attention:** member names are written in more than one form across documents (I-13), which is a group decision rather than a modelling issue.
 
 Everything else is either documented or a small naming fix. Section 4 lists every issue with an owner. Section 5 sets out what Task 2 can reuse.
 
@@ -43,8 +39,8 @@ This review builds on, and replaces, the 24 November review on the integration b
 | C4 | SR tasks appear as operational activities | ◐ | All 12 Platform SR tasks map to an operational element or, for *Update availability automatically*, to the F2 process as a whole. Two renames are documented in traceability.md (*Request manual review* → *Manually review certification*; *Check with certification service* → *Request certification verification*). |
 | C5 | Business rules become gateways at operational and executable level | ✔ | BR-01 *Product details valid?*; BR-02 *Certification verified?*; BR-03 *Retry attempts remaining?*, *Correction attempts exceeded?*; BR-04 *Stock at zero?*; BR-05 *Within season?* |
 | C6 | F2 executable keeps the operational names | ✔ | The lane is *Marketplace Platform* and the event is *Order paid – reduce stock*. Producer forms and message-triggered seasonal updates remain documented refinements. The five F2 message-flow labels were copied into the executable on 7 December, so both levels use the same names. |
-| C7 | F1 executable keeps the operational names | ◐ | All tasks, sub-processes and gateways kept; three producer message events became forms (*Submit product details*, *Submit corrected product details*, *Decide on rejected organic claim*), documented in traceability.md |
-| C8 | Strategic message flows reappear in the operational models | ✘ | Strategic and F1 executable: *Certification verification request* / *Certification verification result*. F1 operational: *Certification check request* / *Certification result*, and *Product Details* with a capital D. Only the operational model differs (I-08). |
+| C7 | F1 executable keeps the operational names | ◐ | All tasks, sub-processes and gateways kept; three producer message events became forms (*Submit product details*, *Submit corrected product details*, *Decide on rejected organic claim*), documented in traceability.md The executable labels the certification message flows *Certification verification request* / *result*, after its send task *Request certification verification*; the strategic and operational models use *Certification check request* / *Certification result*. |
+| C8 | Strategic message flows reappear in the operational models | ✔ | Certification flows are *Certification check request* / *Certification result* in both the strategic and F1 operational models (I-08). The operational *Product Details* differs from the strategic *Product details* only in capitalisation. |
 | C8b | Every operational message flow has a strategic counterpart | ✔ | Sprint 3: strategic flows *Listing outcome and corrections*, *Stock update correction request* and *Stock alerts* added (I-05, I-14) |
 | C9 | Operational message flows can be traced to strategic flows | ✔ | Sprint 3: the operational flows with a strategic counterpart are labelled with the strategic name (F1: *Product details*, certification flows; F2: *Stock and season update*, *Stock alerts*, *Order paid*). The rest are identified by their named send tasks and message events (I-07). |
 | C10 | Data stores match | ◐ | *Product catalogue* and *Traceability records* at every level (capitalisation differs). F1 adds *Certification Records* as an operational refinement. |
@@ -55,7 +51,7 @@ This review builds on, and replaces, the 24 November review on the integration b
 | C15 | Producers interact the same way in both functionalities | ✔ | Both use Tasklist forms (F1: `product-listing-form`, `product-correction-form`, `rejected-organic-claim-form`; F2: `f2-stock-update`, `f2-stock-correction`). |
 | C16 | Analysis business rules are implemented | ◐ | BR-12 (record each notification outcome; follow up failures): notifications go through a durable outbox that records and retries delivery. No failure path is modelled; treated as a Task 2 enhancement (I-10). |
 | C17 | The strategic model is non-executable | ✔ | Sprint 3: all three processes non-executable (I-11) |
-| C18 | Supporting documents agree with each other | ◐ | One consistency review, one LESP evaluation and one evidence register; superseded and internal planning documents removed (I-17, I-19). Open: i\* README row (I-12). |
+| C18 | Supporting documents agree with each other | ✔ | One consistency review, one LESP evaluation and one evidence register; superseded and internal planning documents removed; the i\* README matches traceability (I-12, I-17, I-19). |
 | C19 | The repository shows the implementation | ✔ | PR #64 merged into `main` on 7 December 2026 with full history: `camunda/f1`, `camunda/f2`, `services/` and 30 test files (I-04) |
 | C20 | Names and conventions are consistent | ◐ | F2 uses `inventory-seasonal-availability`. Member naming differences remain open under I-13. |
 | C21 | One executable definition per process | ✔ | `main` has one horizontal checkout (`customer-ordering`) and one canonical set of producer forms in `camunda/f2/forms/`. |
@@ -65,10 +61,7 @@ This review builds on, and replaces, the 24 November review on the integration b
 
 | ID | Severity | Issue | Fix | Owner | Status |
 |---|---|---|---|---|---|
-| I-08 | Low | F1 operational flow labels (*Certification check request*, *Certification result*, *Product Details*) differ from the strategic and executable labels | Relabel the three F1 operational flows to *Certification verification request*, *Certification verification result* and *Product details*, and re-export | M3 | Open |
-| I-12 | Low | i\* README contradicts traceability row 1.7 | Change the row to "inside *Manage product listings*; Administrator user tasks in the operational model" | M2 | Open |
-| I-13 | Low | Member names written differently across documents | One form of each name everywhere | M5 | Open |
-| I-10 | Low | No modelled failure path for notifications | The outbox covers BR-12 in the implementation; a modelled failure path is a Task 2 enhancement | M3, M4 | Deferred to Task 2 |
+| I-13 | Low | Member names written in more than one form (e.g. *Mohamed Abweh* / *Mohamed Alabweh*, *Omar Fathy* / *Omar Abdelaaty*) | Agree one form per member, matching university records, and apply it everywhere | All | Open – group decision |
 | I-01 | — | F1 and F2 did not share a catalogue | Shared worker and `f1-publish-product` | M4 | **Fixed** (PR #64) |
 | I-02 | — | F1 and F2 used different producer channels | Both use Tasklist forms | M4 | **Fixed** (PR #64) |
 | I-09 | — | F2 process ID `Process_0g8kz9d` | Use a meaningful ID such as `inventory-seasonal-availability` | M4 | **Fixed** (PR #64) |
@@ -87,6 +80,9 @@ This review builds on, and replaces, the 24 November review on the integration b
 | I-22 | — | Launch scripts hard-coded one member's credentials file location | Scripts read `DAESD_CAMUNDA_CREDENTIALS`, falling back to the previous default; 53 Python tests still pass | M1, M4 | **Fixed** |
 | I-20 | — | Moving documents into `docs/camunda-documentation/` broke links | Every internal link updated and checked | M1 | **Fixed** |
 | I-17 | — | Stale evidence and internal planning documents | Removed; their evidence is kept in one [evidence register](camunda-documentation/evidence-register.md) and in Git history | M1, M4 | **Fixed** |
+| I-08 | — | Certification flow labels differed between the strategic and F1 operational models | Strategic labels aligned with the operational model on 8 December 2026 | M1 | **Fixed** |
+| I-12 | — | i\* README contradicted traceability row 1.7 | Row now reads "inside *Manage product listings*; Administrator user tasks in the operational model" (PR #71) | M2 | **Fixed** |
+| I-10 | — | No modelled failure path for notifications | The outbox covers BR-12 in the implementation; a modelled failure path is a Task 2 enhancement | M3, M4 | **Deferred to Task 2** |
 
 ## 5. Task 2 readiness
 
