@@ -89,4 +89,4 @@ Quick start:
 
 ## Contribution
 
-The [contribution matrix template](docs/contribution-matrix-signed.pdf) supports the final group agreement. Each member must confirm their contribution and sign the final matrix before submission.
+The [signed contribution matrix](docs/contribution-matrix-signed.pdf) records the group agreement: 20% each.
