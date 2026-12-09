@@ -19,7 +19,7 @@ A marketplace where local producers list products for customers in the Bristol r
 |---|---|---|---|
 | 1 | Omar Younes | 24061906 | Business analysis, strategic BPMN, traceability |
 | 2 | Mohamed Abweh | 24061946 | Stakeholder analysis, i* models, LESP evaluation |
-| 3 | Zain-Eldin Sharaf | 24061907 | Operational BPMN for F1 and F2 |
+| 3 | Zaineldin Sharaf | 24061907 | Operational BPMN for F1 and F2 |
 | 4 | Omar Fathy | 23077327 | Camunda 8 processes, forms, workers and integration |
 | 5 | Mohamed Ahmed | 24062049 | Certification service, testing, project evidence and repository |
 
