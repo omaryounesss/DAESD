@@ -57,3 +57,4 @@ Customer checkout reserves units before capture and queues a paid-order message.
 - [7 December checkout rehearsal](../../docs/evidence/2026-12-07-f2-checkout.json): four completed scenarios, with payment and low/zero-stock receipts.
 - Rebuild execution files using `python scripts/build_f2.py`.
 
+AI assistance was used for executable implementation, supporting code, forms and tests. The assessment’s disclosure and individual contribution requirements apply.

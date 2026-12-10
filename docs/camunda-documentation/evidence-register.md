@@ -64,7 +64,25 @@ Four checkout cases run end to end on the UWE cluster, from the ordering process
 
 Overall status: **PASS**.
 
-## 5. Not shown live
+## 5. Connected F1/F2 verification (24 November 2026)
+
+The connected F1 version 11 and shared inventory worker were exercised after recovery from a paused cluster. All certification decisions used synthetic fixtures.
+
+| Scenario | Instance key | Recorded outcome |
+|---|---|---|
+| Verified organic | 2251799869051645 | Published; product LST-20261124171942254 persisted |
+| Rejected claim, removed | 2251799869052466 | Published as non-organic |
+| Rejected claim, withheld | 4503599682374083 | Listing withheld; no product published |
+| Three timeouts, manual approval | 4503599682374333 | Three attempts; published after simulated review |
+| Three timeouts, manual rejection | 6755399496057319 | Three attempts; withheld |
+| F1 product selected in native F2 stock update | 6755399496056666 | Quantity 12 → 3; available; separate low-stock receipt recorded |
+| Earlier connected F2 stock update | 4503599682343002 | Quantity 40; revision 3 |
+| Earlier connected F2 paid-order deduction | 4503599682344882 | Quantity 40 → 37; revision 4 |
+| Isolated F2 review timeout | 6755399496053687 | Five-second test fixture completed; assessed PT48H unchanged |
+
+The earlier F2 administrator rejection was seeded at correction counter 3 rather than repeating all three attempts. Historical embedded engine runs encountering loopback permission failures did not establish route-test passes. These qualifications and the earlier detailed records remain available in Git history.
+
+## 6. Verification limits
 
 | Behaviour | How it is covered instead |
 |---|---|
